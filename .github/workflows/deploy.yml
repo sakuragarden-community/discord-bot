@@ -70,17 +70,12 @@ jobs:
 
   deploy:
     needs: build
-    runs-on: ubuntu-latest
+    # Runner self-hosted sul server di casa: gira come utente deploy, etichetta kodama-nest.
+    # Nessun accesso SSH dall'esterno: il server non espone porte.
+    runs-on: [self-hosted, kodama-nest]
     environment: production
     steps:
-      - name: Configura SSH
-        run: |
-          mkdir -p ~/.ssh
-          echo "${{ secrets.VPS_SSH_KEY }}" > ~/.ssh/id_ed25519
-          chmod 600 ~/.ssh/id_ed25519
-          echo "${{ secrets.VPS_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
-      - name: Deploy sulla VPS
-        run: |
-          ssh -p ${{ secrets.VPS_PORT }} \
-            ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }} \
-            "/var/www/kodama-nest/discord-bot/deploy.sh ${{ needs.build.outputs.tag }}"
+      - name: Deploy sul server
+        env:
+          TAG: ${{ needs.build.outputs.tag }}
+        run: /var/www/kodama-nest/discord-bot/deploy.sh "$TAG"
