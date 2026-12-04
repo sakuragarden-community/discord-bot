@@ -61,11 +61,11 @@ export function parseLfgReason(customId: string, prefix: string): LfgReason | nu
     return LFG_REASONS.find((reason) => reason.value === value) ?? null;
 }
 
-/** Recupera il canale find_group dalla configurazione `channels/community/find_group`. */
+/** Recupera il canale find_group dalla configurazione `find_group/channels/main`. */
 export async function fetchFindGroupChannel(settingsManager: SettingsManager): Promise<TextChannel> {
     const channelId = await settingsManager.getFindGroupChannelId();
     if (!channelId) {
-        throw new Error("configurazione 'channels/community/find_group' non definita");
+        throw new Error("configurazione 'find_group/channels/main' non definita");
     }
 
     const channel = await container.client.channels.fetch(channelId);

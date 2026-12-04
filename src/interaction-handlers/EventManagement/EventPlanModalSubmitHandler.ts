@@ -201,11 +201,11 @@ export class EventPlanModalSubmitHandler extends InteractionHandler {
 
         const channelId = await this.settingsManager!.getEventsRoomChannelId();
         if (!channelId) {
-            throw new Error("configurazione 'channels/community/events_room' non definita");
+            throw new Error("configurazione 'general/channels/events_room' non definita");
         }
         const channel = await guild.channels.fetch(channelId).catch(() => null);
         if (channel?.type !== ChannelType.GuildVoice && channel?.type !== ChannelType.GuildStageVoice) {
-            throw new Error(`il canale ${channelId} della configurazione 'channels/community/events_room' non è un canale vocale`);
+            throw new Error(`il canale ${channelId} della configurazione 'general/channels/events_room' non è un canale vocale`);
         }
 
         return guild.scheduledEvents.create({

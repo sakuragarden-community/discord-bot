@@ -28,11 +28,11 @@ export function buildVoiceRoomName(type: VoiceType, displayName: string): string
     return `》${type.emoji}・Stanza di ${displayName}`;
 }
 
-/** Recupera l'ID della categoria delle vocali dalla configurazione `voice/general/category_id`. */
+/** Recupera l'ID della categoria delle vocali dalla configurazione `create_voice/channels/category`. */
 export async function fetchVoicesCategoryId(settingsManager: SettingsManager): Promise<string> {
     const categoryId = await settingsManager.getVoicesCategoryId();
     if (!categoryId) {
-        throw new Error("configurazione 'voice/general/category_id' non definita");
+        throw new Error("configurazione 'create_voice/channels/category' non definita");
     }
     return categoryId;
 }

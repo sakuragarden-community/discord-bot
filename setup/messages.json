@@ -1,6 +1,6 @@
 {
   "menu": {
-    "settingPath": "channels/info/menu",
+    "settingPath": "general/info/menu",
     "messages": [
       {
         "type": "default",
@@ -77,7 +77,7 @@
     ]
   },
   "rules": {
-    "settingPath": "channels/info/rules",
+    "settingPath": "general/info/rules",
     "messages": [
       {
         "type": "default",
@@ -117,7 +117,7 @@
     ]
   },
   "rulesMaster": {
-    "settingPath": "channels/info/rules_master",
+    "settingPath": "general/info/rules_master",
     "messages": [
       {
         "type": "embed",
@@ -178,7 +178,7 @@
     ]
   },
   "rulesBehavior": {
-    "settingPath": "channels/info/rules_behavior",
+    "settingPath": "general/info/rules_behavior",
     "messages": [
       {
         "type": "embed",
@@ -231,7 +231,7 @@
     ]
   },
   "donate": {
-    "settingPath": "channels/info/donate",
+    "settingPath": "general/info/donate",
     "messages": [
       {
         "type": "default",
@@ -260,7 +260,7 @@
     ]
   },
   "support": {
-    "settingPath": "channels/info/support",
+    "settingPath": "general/info/support",
     "messages": [
       {
         "type": "default",
@@ -289,7 +289,7 @@
     ]
   },
   "credits": {
-    "settingPath": "channels/info/credits",
+    "settingPath": "general/info/credits",
     "messages": [
       {
         "type": "default",
@@ -310,7 +310,7 @@
     ]
   },
   "findGroup": {
-    "settingPath": "channels/community/find_group",
+    "settingPath": "find_group/channels/main",
     "messages": [
       {
         "type": "default",
@@ -389,7 +389,7 @@
     ]
   },
   "createVoice": {
-    "settingPath": "channels/community/create_voice",
+    "settingPath": "create_voice/channels/trigger",
     "messages": [
       {
         "type": "default",
@@ -424,7 +424,7 @@
     ]
   },
   "modTools": {
-    "settingPath": "channels/staff/mod_tools",
+    "settingPath": "control_panel/mod_tools/channel",
     "messages": [
       {
         "type": "default",
@@ -453,7 +453,7 @@
     ]
   },
   "eventsManagement": {
-    "settingPath": "channels/staff/events_management",
+    "settingPath": "control_panel/events_management/channel",
     "messages": [
       {
         "type": "default",

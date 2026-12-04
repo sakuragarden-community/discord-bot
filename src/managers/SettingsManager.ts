@@ -42,7 +42,7 @@ export class SettingsManager {
     /**
      * Ritorna il valore della configurazione, o `null` se il path non esiste.
      * Alla prima lettura il valore viene salvato in {@link settings}, nel nodo
-     * corrispondente al path (es. `roles/types/admin` → `settings.roles.types.admin`).
+     * corrispondente al path (es. `general/roles/admin` → `settings.general.roles.admin`).
      */
     public async getSetting(path: string): Promise<string | null> {
         const keys = path.split("/");
@@ -89,32 +89,32 @@ export class SettingsManager {
 
     public async getDisableFindGroupRoleId()
     {
-        return this.getSetting("roles/options/disable_find_group");
+        return this.getSetting("find_group/roles/disable_option");
     }
 
     public async getMenuChannelId()
     {
-        return this.getSetting("channels/info/menu");
+        return this.getSetting("general/info/menu");
     }
 
     public async getPromoChannelId()
     {
-        return this.getSetting("channels/community/promo");
+        return this.getSetting("general/channels/promo");
     }
 
     public async getServerChannelId()
     {
-        return this.getSetting("channels/info/server");
+        return this.getSetting("general/info/server");
     }
 
     public async getNewsChannelId()
     {
-        return this.getSetting("channels/info/news");
+        return this.getSetting("general/info/news");
     }
 
     public async getPresentationsChannelId()
     {
-        return this.getSetting("channels/community/presentations");
+        return this.getSetting("general/channels/presentations");
     }
 
     public async getEventsChannelId()
@@ -124,23 +124,23 @@ export class SettingsManager {
 
     public async getSupportChannelId()
     {
-        return this.getSetting("channels/utility/support");
+        return this.getSetting("general/info/support");
     }
 
     public async getFindGroupChannelId()
     {
-        return this.getSetting("channels/community/find_group");
+        return this.getSetting("find_group/channels/main");
     }
 
     /** Canale vocale in cui si svolgono gli eventi programmati su Discord. */
     public async getEventsRoomChannelId()
     {
-        return this.getSetting("channels/community/events_room");
+        return this.getSetting("general/channels/events_room");
     }
 
     public async getVoicesCategoryId()
     {
-        return this.getSetting("voice/general/category_id");
+        return this.getSetting("create_voice/channels/category");
     }
 
     // Ritorna il colore primario definito nelle configurazioni
@@ -183,6 +183,6 @@ export class SettingsManager {
 
     public async getNewChannelId()
     {
-        return this.getSetting("channels/community/new");
+        return this.getSetting("general/channels/new");
     }
 }
