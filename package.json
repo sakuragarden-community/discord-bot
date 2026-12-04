@@ -27,5 +27,8 @@
   "private": true,
   "allowScripts": {
     "sqlite3@6.0.1": true
+  },
+  "overrides": {
+    "tar": "^8.1.2"
   }
 }
