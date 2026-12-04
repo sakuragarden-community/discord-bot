@@ -180,4 +180,16 @@ export class SettingsManager {
     {
         return this.getSetting("general/channels/new");
     }
+
+    /** Canale principale della community. */
+    public async getMainChannelId()
+    {
+        return this.getSetting("general/channels/main");
+    }
+
+    /** Ruolo assegnato a chi potenzia il server. */
+    public async getSupporterRoleId()
+    {
+        return this.getSetting("general/roles/supporter");
+    }
 }

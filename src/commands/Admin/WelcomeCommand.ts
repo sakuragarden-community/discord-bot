@@ -37,6 +37,7 @@ export class WelcomeCommand extends Command {
                         .setDescription('Destinatario del messaggio (default: te stesso)')
                         .setRequired(false),
                 ),
+            { idHints: ['1578440495846260767'] },
         );
     }
 
