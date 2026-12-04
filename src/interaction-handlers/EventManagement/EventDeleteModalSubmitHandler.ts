@@ -7,9 +7,9 @@ import { Event, EventManager } from '../../managers/EventManager';
 import {
     EVENT_DELETE_SELECT_MODAL_ID,
     EVENT_SELECT_INPUT_ID,
-    isAdministrator,
+    EventManagementManager,
     NO_PERMISSION_MESSAGE,
-} from '../../utils/EventManagement';
+} from '../../managers/EventManagementManager';
 
 /** Cancella tramite le API l'evento scelto in "Cancella Evento". */
 @autoInjectable()
@@ -19,6 +19,7 @@ export class EventDeleteModalSubmitHandler extends InteractionHandler {
         context: InteractionHandler.LoaderContext,
         options: InteractionHandler.Options,
         protected eventManager?: EventManager,
+        protected eventManagementManager?: EventManagementManager,
     ) {
         super(context, {
             ...options,
@@ -31,7 +32,7 @@ export class EventDeleteModalSubmitHandler extends InteractionHandler {
     }
 
     public override async run(interaction: ModalSubmitInteraction) {
-        if (!isAdministrator(interaction)) {
+        if (!this.eventManagementManager!.isAdministrator(interaction)) {
             await interaction.reply({ content: NO_PERMISSION_MESSAGE, flags: MessageFlags.Ephemeral });
             return;
         }

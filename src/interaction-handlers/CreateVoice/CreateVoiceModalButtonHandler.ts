@@ -8,19 +8,16 @@ import {
     StringSelectMenuBuilder,
 } from 'discord.js';
 import { autoInjectable } from 'tsyringe';
-import { SettingsManager } from '../../managers/SettingsManager';
 import {
     CREATE_VOICE_LIMIT_INPUT_ID,
     CREATE_VOICE_MODAL_BUTTON_ID,
     CREATE_VOICE_MODAL_ID,
     CREATE_VOICE_TYPE_INPUT_ID,
-    emptyVoiceRoomError,
-    fetchVoicesCategoryId,
-    findEmptyVoiceRooms,
+    CreateVoiceManager,
     VOICE_MAX_USERS,
     VOICE_MIN_USERS,
     VOICE_TYPES,
-} from '../../utils/CreateVoice';
+} from '../../managers/CreateVoiceManager';
 
 /**
  * Apre la modale per la creazione di una stanza vocale al click del pulsante dedicato,
@@ -32,7 +29,7 @@ export class CreateVoiceModalButtonHandler extends InteractionHandler {
     public constructor(
         context: InteractionHandler.LoaderContext,
         options: InteractionHandler.Options,
-        protected settingsManager?: SettingsManager,
+        protected createVoiceManager?: CreateVoiceManager,
     ) {
         super(context, {
             ...options,
@@ -48,10 +45,10 @@ export class CreateVoiceModalButtonHandler extends InteractionHandler {
         if (!interaction.inCachedGuild()) return;
 
         try {
-            const categoryId = await fetchVoicesCategoryId(this.settingsManager!);
-            const [room] = findEmptyVoiceRooms(interaction.guild, categoryId, interaction.user.id);
+            const categoryId = await this.createVoiceManager!.fetchVoicesCategoryId();
+            const [room] = this.createVoiceManager!.findEmptyVoiceRooms(interaction.guild, categoryId, interaction.user.id);
             if (room) {
-                await interaction.reply({ content: emptyVoiceRoomError(room), flags: MessageFlags.Ephemeral });
+                await interaction.reply({ content: this.createVoiceManager!.emptyVoiceRoomError(room), flags: MessageFlags.Ephemeral });
                 return;
             }
         } catch (error) {

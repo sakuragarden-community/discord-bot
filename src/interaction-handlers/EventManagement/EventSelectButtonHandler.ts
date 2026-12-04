@@ -9,12 +9,11 @@ import {
     EVENT_EDIT_BUTTON_ID,
     EVENT_EDIT_SELECT_MODAL_ID,
     EVENT_SELECT_INPUT_ID,
-    eventOptions,
-    isAdministrator,
+    EventManagementManager,
     NO_PERMISSION_MESSAGE,
     SELECT_MAX_OPTIONS,
-} from '../../utils/EventManagement';
-import { buildSelectionModal } from '../../utils/EventManagementModals';
+} from '../../managers/EventManagementManager';
+import { EventModalManager } from '../../managers/EventModalManager';
 
 /** Modale di selezione aperta da ciascun pulsante. */
 const SELECTION_MODALS: Record<string, { customId: string; title: string; description: string }> = {
@@ -41,6 +40,8 @@ export class EventSelectButtonHandler extends InteractionHandler {
         context: InteractionHandler.LoaderContext,
         options: InteractionHandler.Options,
         protected eventManager?: EventManager,
+        protected eventManagementManager?: EventManagementManager,
+        protected eventModalManager?: EventModalManager,
     ) {
         super(context, {
             ...options,
@@ -54,7 +55,7 @@ export class EventSelectButtonHandler extends InteractionHandler {
     }
 
     public override async run(interaction: ButtonInteraction, modal: typeof SELECTION_MODALS[string]) {
-        if (!isAdministrator(interaction)) {
+        if (!this.eventManagementManager!.isAdministrator(interaction)) {
             await interaction.reply({ content: NO_PERMISSION_MESSAGE, flags: MessageFlags.Ephemeral });
             return;
         }
@@ -76,11 +77,11 @@ export class EventSelectButtonHandler extends InteractionHandler {
             console.warn(`[EventSelectButtonHandler] ${events.length} eventi presenti, mostrati solo i primi ${SELECT_MAX_OPTIONS}.`);
         }
 
-        await interaction.showModal(buildSelectionModal({
+        await interaction.showModal(this.eventModalManager!.buildSelectionModal({
             ...modal,
             selectId: EVENT_SELECT_INPUT_ID,
             label: 'Evento',
-            options: eventOptions(events),
+            options: this.eventManagementManager!.eventOptions(events),
         }));
     }
 }

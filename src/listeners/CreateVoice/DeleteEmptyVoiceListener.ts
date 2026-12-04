@@ -2,8 +2,7 @@ import "reflect-metadata";
 import { Listener } from '@sapphire/framework';
 import { VoiceState } from 'discord.js';
 import { autoInjectable } from 'tsyringe';
-import { SettingsManager } from '../../managers/SettingsManager';
-import { deleteVoiceRoomIfEmpty, fetchVoicesCategoryId, isVoiceRoom } from '../../utils/CreateVoice';
+import { CreateVoiceManager } from '../../managers/CreateVoiceManager';
 
 /** Elimina le stanze vocali create dal pulsante del canale createVoice quando si svuotano. */
 @autoInjectable()
@@ -12,7 +11,7 @@ export class DeleteEmptyVoiceListener extends Listener {
     public constructor(
         context: Listener.LoaderContext,
         options: Listener.Options,
-        protected settingsManager?: SettingsManager,
+        protected createVoiceManager?: CreateVoiceManager,
     ) {
         super(context, {
             ...options,
@@ -25,10 +24,10 @@ export class DeleteEmptyVoiceListener extends Listener {
             const leftChannel = oldState.channel;
             if (!leftChannel || oldState.channelId === newState.channelId) return;
 
-            const categoryId = await fetchVoicesCategoryId(this.settingsManager!);
-            if (!isVoiceRoom(leftChannel, categoryId)) return;
+            const categoryId = await this.createVoiceManager!.fetchVoicesCategoryId();
+            if (!this.createVoiceManager!.isVoiceRoom(leftChannel, categoryId)) return;
 
-            await deleteVoiceRoomIfEmpty(leftChannel);
+            await this.createVoiceManager!.deleteVoiceRoomIfEmpty(leftChannel);
         } catch (error) {
             console.error('[DeleteEmptyVoiceListener] Errore durante l\'eliminazione della stanza vuota:', error);
         }

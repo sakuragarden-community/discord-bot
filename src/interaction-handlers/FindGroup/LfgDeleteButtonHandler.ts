@@ -2,13 +2,7 @@ import "reflect-metadata";
 import { InteractionHandler, InteractionHandlerTypes } from '@sapphire/framework';
 import { ButtonInteraction, MessageFlags } from 'discord.js';
 import { autoInjectable } from 'tsyringe';
-import { SettingsManager } from '../../managers/SettingsManager';
-import {
-    deleteAnnouncement,
-    fetchFindGroupChannel,
-    findActiveAnnouncement,
-    LFG_DELETE_BUTTON_ID,
-} from '../../utils/FindGroup';
+import { FindGroupManager, LFG_DELETE_BUTTON_ID } from '../../managers/FindGroupManager';
 
 /** Elimina l'annuncio attivo dell'utente, insieme al suo thread, al click del pulsante dedicato. */
 @autoInjectable()
@@ -17,7 +11,7 @@ export class LfgDeleteButtonHandler extends InteractionHandler {
     public constructor(
         context: InteractionHandler.LoaderContext,
         options: InteractionHandler.Options,
-        protected settingsManager?: SettingsManager,
+        protected findGroupManager?: FindGroupManager,
     ) {
         super(context, {
             ...options,
@@ -33,14 +27,14 @@ export class LfgDeleteButtonHandler extends InteractionHandler {
         await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
         try {
-            const channel = await fetchFindGroupChannel(this.settingsManager!);
-            const announcement = await findActiveAnnouncement(channel, interaction.user.id);
+            const channel = await this.findGroupManager!.fetchFindGroupChannel();
+            const announcement = await this.findGroupManager!.findActiveAnnouncement(channel, interaction.user.id);
             if (!announcement) {
                 await interaction.editReply('❌ Non hai nessun annuncio attivo da eliminare.');
                 return;
             }
 
-            await deleteAnnouncement(announcement);
+            await this.findGroupManager!.deleteAnnouncement(announcement);
             await interaction.editReply('✅ Il tuo annuncio è stato eliminato.');
         } catch (error) {
             console.error('[LfgDeleteButtonHandler] Errore durante l\'eliminazione dell\'annuncio:', error);

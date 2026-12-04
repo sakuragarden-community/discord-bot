@@ -4,7 +4,7 @@ import { Listener } from '@sapphire/framework';
 import { GuildMember, PartialGuildMember } from 'discord.js';
 import { SettingsManager } from "../../managers/SettingsManager";
 import { Member, MemberManager, MemberStatus } from "../../managers/MemberManager";
-import { buildMemberNotificationEmbed } from "../../utils/MemberNotificationEmbed";
+import { MemberMessageManager } from "../../managers/MemberMessageManager";
 
 @autoInjectable()
 export class RemoveListener extends Listener {
@@ -14,6 +14,7 @@ export class RemoveListener extends Listener {
         options: Listener.Options,
         protected settingsManager: SettingsManager,
         protected memberManager: MemberManager,
+        protected memberMessageManager: MemberMessageManager,
     ) {
         super(context, {
             ...options,
@@ -70,7 +71,7 @@ export class RemoveListener extends Listener {
         if (!channel || !channel.isTextBased()) return;
 
         const username = record?.username ?? member.user.username;
-        const embed = buildMemberNotificationEmbed({
+        const embed = this.memberMessageManager.buildNotificationEmbed({
             user: member.user,
             member: record,
             title: banned ? '🔨 Un fiore è stato estirpato' : '🍂 Un fiore ha lasciato il giardino',

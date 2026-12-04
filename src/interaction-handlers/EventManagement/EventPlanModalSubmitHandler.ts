@@ -17,19 +17,13 @@ import { EVENT_NEWS_KINDS, EventNewsKind, EventNewsManager } from '../../manager
 import { EventTemplateManager } from '../../managers/EventTemplateManager';
 import { SettingsManager } from '../../managers/SettingsManager';
 import {
-    buildDiscordEventDescription,
     EVENT_PLAN_DATE_INPUT_ID,
     EVENT_PLAN_MODAL_ID,
     EVENT_PLAN_TEMPLATE_INPUT_ID,
-    formatApiError,
-    formatZonedDateTime,
-    getSameDayNewsTime,
-    getWeekBeforeNewsTime,
-    isAdministrator,
+    EventManagementManager,
     NO_PERMISSION_MESSAGE,
-    parsePlannedAt,
-    validationError,
-} from '../../utils/EventManagement';
+} from '../../managers/EventManagementManager';
+import { EventScheduleManager } from '../../managers/EventScheduleManager';
 
 /** Nomi delle notizie nei messaggi della modalità di test. */
 const NEWS_KIND_LABELS: Record<EventNewsKind, string> = {
@@ -66,6 +60,8 @@ export class EventPlanModalSubmitHandler extends InteractionHandler {
         protected eventManager?: EventManager,
         protected settingsManager?: SettingsManager,
         protected eventNewsManager?: EventNewsManager,
+        protected eventManagementManager?: EventManagementManager,
+        protected eventScheduleManager?: EventScheduleManager,
     ) {
         super(context, {
             ...options,
@@ -78,7 +74,7 @@ export class EventPlanModalSubmitHandler extends InteractionHandler {
     }
 
     public override async run(interaction: ModalSubmitInteraction) {
-        if (!isAdministrator(interaction) || !interaction.inCachedGuild()) {
+        if (!this.eventManagementManager!.isAdministrator(interaction) || !interaction.inCachedGuild()) {
             await interaction.reply({ content: NO_PERMISSION_MESSAGE, flags: MessageFlags.Ephemeral });
             return;
         }
@@ -88,9 +84,9 @@ export class EventPlanModalSubmitHandler extends InteractionHandler {
         const [templateValue] = interaction.fields.getStringSelectValues(EVENT_PLAN_TEMPLATE_INPUT_ID);
         const dateValue = interaction.fields.getTextInputValue(EVENT_PLAN_DATE_INPUT_ID);
 
-        const plannedAt = parsePlannedAt(dateValue);
+        const plannedAt = this.eventScheduleManager!.parsePlannedAt(dateValue);
         if (!plannedAt) {
-            await interaction.editReply(validationError(
+            await interaction.editReply(this.eventManagementManager!.validationError(
                 FIELD_LABELS.plannedAt,
                 `"${dateValue.trim()}" non è una data valida nel formato GG/MM/AAAA HH:MM`,
             ));
@@ -105,7 +101,7 @@ export class EventPlanModalSubmitHandler extends InteractionHandler {
             });
         } catch (error) {
             console.error('[EventPlanModalSubmitHandler] Errore durante il salvataggio dell\'edizione:', error);
-            await interaction.editReply(formatApiError(error, FIELD_LABELS, '❌ Non è stato possibile pianificare l\'evento, riprova più tardi.'));
+            await interaction.editReply(this.eventManagementManager!.formatApiError(error, FIELD_LABELS, '❌ Non è stato possibile pianificare l\'evento, riprova più tardi.'));
             return;
         }
 
@@ -125,7 +121,7 @@ export class EventPlanModalSubmitHandler extends InteractionHandler {
             return;
         }
 
-        const planned = `✅ Evento pianificato per il **${formatZonedDateTime(plannedAt)}**: ${scheduledEvent.url}\n`;
+        const planned = `✅ Evento pianificato per il **${this.eventScheduleManager!.formatZonedDateTime(plannedAt)}**: ${scheduledEvent.url}\n`;
 
         const plannedEdition = { ...edition, discordEventId: scheduledEvent.id };
 
@@ -136,13 +132,13 @@ export class EventPlanModalSubmitHandler extends InteractionHandler {
         }
 
         const now = new Date();
-        if (now < getWeekBeforeNewsTime(plannedAt)) {
+        if (now < this.eventScheduleManager!.getWeekBeforeNewsTime(plannedAt)) {
             await interaction.editReply(`${planned}Le notizie verranno pubblicate alle 12:00 una settimana prima e il giorno stesso.`);
             return;
         }
 
         const weekBeforeReport = await this.publishWeekBeforeNewsNow(interaction.client, plannedEdition);
-        const sameDayReport = now < getSameDayNewsTime(plannedAt)
+        const sameDayReport = now < this.eventScheduleManager!.getSameDayNewsTime(plannedAt)
             ? 'Il promemoria verrà pubblicato alle 12:00 del giorno stesso.'
             : 'Il promemoria del giorno stesso non verrà pubblicato: le 12:00 di oggi sono già passate.';
         await interaction.editReply(`${planned}${weekBeforeReport}\n${sameDayReport}`);
@@ -210,7 +206,7 @@ export class EventPlanModalSubmitHandler extends InteractionHandler {
 
         return guild.scheduledEvents.create({
             name: template.discordEventTitle,
-            description: buildDiscordEventDescription(event, role, template.discordEventDescription),
+            description: this.eventManagementManager!.buildDiscordEventDescription(event, role, template.discordEventDescription),
             image,
             scheduledStartTime: plannedAt,
             privacyLevel: GuildScheduledEventPrivacyLevel.GuildOnly,

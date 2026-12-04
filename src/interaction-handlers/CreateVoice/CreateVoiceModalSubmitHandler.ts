@@ -2,21 +2,16 @@ import "reflect-metadata";
 import { InteractionHandler, InteractionHandlerTypes } from '@sapphire/framework';
 import { ChannelType, MessageFlags, ModalSubmitInteraction, OverwriteType, PermissionFlagsBits } from 'discord.js';
 import { autoInjectable } from 'tsyringe';
-import { SettingsManager } from '../../managers/SettingsManager';
 import {
-    buildVoiceRoomName,
     CREATE_VOICE_LIMIT_INPUT_ID,
     CREATE_VOICE_MODAL_ID,
     CREATE_VOICE_TYPE_INPUT_ID,
-    deleteVoiceRoomIfEmpty,
-    emptyVoiceRoomError,
-    fetchVoicesCategoryId,
-    findEmptyVoiceRooms,
+    CreateVoiceManager,
     VOICE_EMPTY_TIMEOUT_MS,
     VOICE_MAX_USERS,
     VOICE_MIN_USERS,
     VOICE_TYPES,
-} from '../../utils/CreateVoice';
+} from '../../managers/CreateVoiceManager';
 
 /** Crea la stanza vocale dell'utente nella categoria delle vocali, con il tipo e il limite scelti nella modale. */
 @autoInjectable()
@@ -25,7 +20,7 @@ export class CreateVoiceModalSubmitHandler extends InteractionHandler {
     public constructor(
         context: InteractionHandler.LoaderContext,
         options: InteractionHandler.Options,
-        protected settingsManager?: SettingsManager,
+        protected createVoiceManager?: CreateVoiceManager,
     ) {
         super(context, {
             ...options,
@@ -58,12 +53,12 @@ export class CreateVoiceModalSubmitHandler extends InteractionHandler {
 
             const guild = interaction.guild;
             const member = interaction.member;
-            const categoryId = await fetchVoicesCategoryId(this.settingsManager!);
+            const categoryId = await this.createVoiceManager!.fetchVoicesCategoryId();
 
             // Verifica ripetuta all'invio: la modale potrebbe essere stata aperta più volte prima di confermare
-            const [emptyRoom] = findEmptyVoiceRooms(guild, categoryId, member.id);
+            const [emptyRoom] = this.createVoiceManager!.findEmptyVoiceRooms(guild, categoryId, member.id);
             if (emptyRoom) {
-                await interaction.editReply(emptyVoiceRoomError(emptyRoom));
+                await interaction.editReply(this.createVoiceManager!.emptyVoiceRoomError(emptyRoom));
                 return;
             }
 
@@ -76,7 +71,7 @@ export class CreateVoiceModalSubmitHandler extends InteractionHandler {
             const ownOverwrite = categoryOverwrites.find((overwrite) => overwrite.id === member.id);
 
             const room = await guild.channels.create({
-                name: buildVoiceRoomName(type, member.displayName),
+                name: this.createVoiceManager!.buildVoiceRoomName(type, member.displayName),
                 type: ChannelType.GuildVoice,
                 parent: categoryId,
                 userLimit,
@@ -97,7 +92,7 @@ export class CreateVoiceModalSubmitHandler extends InteractionHandler {
                 await member.voice.setChannel(room);
             }
             setTimeout(() => {
-                deleteVoiceRoomIfEmpty(room).catch((error) =>
+                this.createVoiceManager!.deleteVoiceRoomIfEmpty(room).catch((error) =>
                     console.error('[CreateVoiceModalSubmitHandler] Errore durante l\'eliminazione della stanza vuota:', error),
                 );
             }, VOICE_EMPTY_TIMEOUT_MS);

@@ -7,9 +7,9 @@ import { EventTemplate, EventTemplateManager } from '../../managers/EventTemplat
 import {
     EVENT_TEMPLATE_DELETE_SELECT_MODAL_ID,
     EVENT_TEMPLATE_SELECT_INPUT_ID,
-    isAdministrator,
+    EventManagementManager,
     NO_PERMISSION_MESSAGE,
-} from '../../utils/EventManagement';
+} from '../../managers/EventManagementManager';
 
 /** Cancella tramite le API il template scelto in "Cancella Template Evento". */
 @autoInjectable()
@@ -19,6 +19,7 @@ export class EventTemplateDeleteModalSubmitHandler extends InteractionHandler {
         context: InteractionHandler.LoaderContext,
         options: InteractionHandler.Options,
         protected eventTemplateManager?: EventTemplateManager,
+        protected eventManagementManager?: EventManagementManager,
     ) {
         super(context, {
             ...options,
@@ -31,7 +32,7 @@ export class EventTemplateDeleteModalSubmitHandler extends InteractionHandler {
     }
 
     public override async run(interaction: ModalSubmitInteraction) {
-        if (!isAdministrator(interaction)) {
+        if (!this.eventManagementManager!.isAdministrator(interaction)) {
             await interaction.reply({ content: NO_PERMISSION_MESSAGE, flags: MessageFlags.Ephemeral });
             return;
         }

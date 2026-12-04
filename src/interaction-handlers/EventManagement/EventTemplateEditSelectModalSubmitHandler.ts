@@ -1,22 +1,19 @@
 import "reflect-metadata";
 import { InteractionHandler, InteractionHandlerTypes } from '@sapphire/framework';
-import { ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlags, ModalSubmitInteraction } from 'discord.js';
+import { MessageFlags, ModalSubmitInteraction } from 'discord.js';
 import { autoInjectable } from 'tsyringe';
 import { EventTemplate, EventTemplateManager } from '../../managers/EventTemplateManager';
 import {
-    DISCORD_LIMITS,
-    EVENT_TEMPLATE_EDIT_CONTINUE_BUTTON_ID,
     EVENT_TEMPLATE_EDIT_SELECT_MODAL_ID,
     EVENT_TEMPLATE_SELECT_INPUT_ID,
-    isAdministrator,
+    EventManagementManager,
+    EventTemplateDraft,
     NO_PERMISSION_MESSAGE,
-    truncate,
-    withRecordId,
-} from '../../utils/EventManagement';
+} from '../../managers/EventManagementManager';
 
 /**
- * Template scelto in "Modifica Template Evento": una modale non può aprirne un'altra, quindi il bot risponde con il
- * pulsante che apre il primo passo precompilato.
+ * Template scelto in "Modifica Template Evento": apre una bozza con i valori attuali del template e risponde con i
+ * pulsanti per modificarlo e salvarlo.
  */
 @autoInjectable()
 export class EventTemplateEditSelectModalSubmitHandler extends InteractionHandler {
@@ -25,6 +22,7 @@ export class EventTemplateEditSelectModalSubmitHandler extends InteractionHandle
         context: InteractionHandler.LoaderContext,
         options: InteractionHandler.Options,
         protected eventTemplateManager?: EventTemplateManager,
+        protected eventManagementManager?: EventManagementManager,
     ) {
         super(context, {
             ...options,
@@ -37,7 +35,7 @@ export class EventTemplateEditSelectModalSubmitHandler extends InteractionHandle
     }
 
     public override async run(interaction: ModalSubmitInteraction) {
-        if (!isAdministrator(interaction)) {
+        if (!this.eventManagementManager!.isAdministrator(interaction)) {
             await interaction.reply({ content: NO_PERMISSION_MESSAGE, flags: MessageFlags.Ephemeral });
             return;
         }
@@ -55,15 +53,20 @@ export class EventTemplateEditSelectModalSubmitHandler extends InteractionHandle
             return;
         }
 
-        const button = new ButtonBuilder()
-            .setCustomId(withRecordId(EVENT_TEMPLATE_EDIT_CONTINUE_BUTTON_ID, template.id))
-            .setStyle(ButtonStyle.Primary)
-            .setLabel(truncate(`Modifica "${template.name}"`, DISCORD_LIMITS.buttonLabel));
+        // L'immagine non viene scaricata: senza una nuova, al salvataggio si conserva quella attuale
+        const draft: EventTemplateDraft = {
+            existing: template,
+            eventId: template.eventId,
+            eventName: template.eventName,
+            name: template.name,
+            discordEventTitle: template.discordEventTitle,
+            discordEventDescription: template.discordEventDescription,
+            discordNewsChannel: template.discordNewsChannel,
+            discordNewsContent: template.discordNewsContent,
+            discordThreadPost: template.discordThreadPost,
+        };
+        this.eventManagementManager!.saveEventTemplateDraft(interaction.user.id, draft);
 
-        await interaction.editReply({
-            content: `✏️ Premi il pulsante per modificare il template **${template.name}**: i campi saranno già compilati `
-                + 'con i valori attuali. La modifica si svolge in due passi, come la creazione.',
-            components: [new ActionRowBuilder<ButtonBuilder>().addComponents(button)],
-        });
+        await interaction.editReply(this.eventManagementManager!.buildEventTemplateDraftMessage(draft));
     }
 }

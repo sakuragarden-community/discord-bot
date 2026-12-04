@@ -16,11 +16,10 @@ import {
     EVENT_PLAN_DATE_INPUT_ID,
     EVENT_PLAN_MODAL_ID,
     EVENT_PLAN_TEMPLATE_INPUT_ID,
-    eventTemplateOptions,
-    isAdministrator,
+    EventManagementManager,
     NO_PERMISSION_MESSAGE,
     SELECT_MAX_OPTIONS,
-} from '../../utils/EventManagement';
+} from '../../managers/EventManagementManager';
 
 /** Apre la modale di pianificazione di un evento, con i template caricati dalle API. Riservato agli amministratori. */
 @autoInjectable()
@@ -30,6 +29,7 @@ export class EventPlanButtonHandler extends InteractionHandler {
         context: InteractionHandler.LoaderContext,
         options: InteractionHandler.Options,
         protected eventTemplateManager?: EventTemplateManager,
+        protected eventManagementManager?: EventManagementManager,
     ) {
         super(context, {
             ...options,
@@ -42,7 +42,7 @@ export class EventPlanButtonHandler extends InteractionHandler {
     }
 
     public override async run(interaction: ButtonInteraction) {
-        if (!isAdministrator(interaction)) {
+        if (!this.eventManagementManager!.isAdministrator(interaction)) {
             await interaction.reply({ content: NO_PERMISSION_MESSAGE, flags: MessageFlags.Ephemeral });
             return;
         }
@@ -71,7 +71,7 @@ export class EventPlanButtonHandler extends InteractionHandler {
         const template = new StringSelectMenuBuilder()
             .setCustomId(EVENT_PLAN_TEMPLATE_INPUT_ID)
             .setRequired(true)
-            .addOptions(eventTemplateOptions(templates));
+            .addOptions(this.eventManagementManager!.eventTemplateOptions(templates));
 
         const date = new TextInputBuilder()
             .setCustomId(EVENT_PLAN_DATE_INPUT_ID)

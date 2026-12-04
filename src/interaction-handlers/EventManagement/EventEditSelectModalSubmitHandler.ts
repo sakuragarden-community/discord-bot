@@ -1,22 +1,19 @@
 import "reflect-metadata";
 import { InteractionHandler, InteractionHandlerTypes } from '@sapphire/framework';
-import { ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlags, ModalSubmitInteraction } from 'discord.js';
+import { MessageFlags, ModalSubmitInteraction } from 'discord.js';
 import { autoInjectable } from 'tsyringe';
 import { Event, EventManager } from '../../managers/EventManager';
 import {
-    DISCORD_LIMITS,
-    EVENT_EDIT_CONTINUE_BUTTON_ID,
     EVENT_EDIT_SELECT_MODAL_ID,
     EVENT_SELECT_INPUT_ID,
-    isAdministrator,
+    EventDraft,
+    EventManagementManager,
     NO_PERMISSION_MESSAGE,
-    truncate,
-    withRecordId,
-} from '../../utils/EventManagement';
+} from '../../managers/EventManagementManager';
 
 /**
- * Evento scelto in "Modifica Evento": una modale non può aprirne un'altra, quindi il bot risponde con il pulsante
- * che apre la modale precompilata.
+ * Evento scelto in "Modifica Evento": apre una bozza con i valori attuali dell'evento e risponde con i pulsanti per
+ * modificarlo e salvarlo.
  */
 @autoInjectable()
 export class EventEditSelectModalSubmitHandler extends InteractionHandler {
@@ -25,6 +22,7 @@ export class EventEditSelectModalSubmitHandler extends InteractionHandler {
         context: InteractionHandler.LoaderContext,
         options: InteractionHandler.Options,
         protected eventManager?: EventManager,
+        protected eventManagementManager?: EventManagementManager,
     ) {
         super(context, {
             ...options,
@@ -37,7 +35,7 @@ export class EventEditSelectModalSubmitHandler extends InteractionHandler {
     }
 
     public override async run(interaction: ModalSubmitInteraction) {
-        if (!isAdministrator(interaction)) {
+        if (!this.eventManagementManager!.isAdministrator(interaction)) {
             await interaction.reply({ content: NO_PERMISSION_MESSAGE, flags: MessageFlags.Ephemeral });
             return;
         }
@@ -55,14 +53,16 @@ export class EventEditSelectModalSubmitHandler extends InteractionHandler {
             return;
         }
 
-        const button = new ButtonBuilder()
-            .setCustomId(withRecordId(EVENT_EDIT_CONTINUE_BUTTON_ID, event.id))
-            .setStyle(ButtonStyle.Primary)
-            .setLabel(truncate(`Modifica "${event.name}"`, DISCORD_LIMITS.buttonLabel));
+        const draft: EventDraft = {
+            existing: event,
+            name: event.name,
+            sectionId: event.sectionId,
+            interest: event.interest,
+            maxParticipants: event.maxParticipants,
+            isOpen: event.isOpen,
+        };
+        this.eventManagementManager!.saveEventDraft(interaction.user.id, draft);
 
-        await interaction.editReply({
-            content: `✏️ Premi il pulsante per modificare l'evento **${event.name}**: i campi saranno già compilati con i valori attuali.`,
-            components: [new ActionRowBuilder<ButtonBuilder>().addComponents(button)],
-        });
+        await interaction.editReply(this.eventManagementManager!.buildEventDraftMessage(draft));
     }
 }

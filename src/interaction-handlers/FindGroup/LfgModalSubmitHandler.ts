@@ -11,17 +11,14 @@ import {
 import { autoInjectable } from 'tsyringe';
 import { SettingsManager } from '../../managers/SettingsManager';
 import {
-    activeAnnouncementError,
-    fetchFindGroupChannel,
-    findActiveAnnouncement,
+    FindGroupManager,
     LFG_DESCRIPTION_INPUT_ID,
     LFG_GAME_INPUT_ID,
     LFG_GAMES,
     LFG_GAMES_REASON,
     LFG_MODAL_PREFIX,
     LfgReason,
-    parseLfgReason,
-} from '../../utils/FindGroup';
+} from '../../managers/FindGroupManager';
 
 /** Lunghezza massima del nome di un thread consentita da Discord. */
 const THREAD_NAME_MAX_LENGTH = 100;
@@ -44,6 +41,7 @@ export class LfgModalSubmitHandler extends InteractionHandler {
         context: InteractionHandler.LoaderContext,
         options: InteractionHandler.Options,
         protected settingsManager?: SettingsManager,
+        protected findGroupManager?: FindGroupManager,
     ) {
         super(context, {
             ...options,
@@ -52,7 +50,7 @@ export class LfgModalSubmitHandler extends InteractionHandler {
     }
 
     public override parse(interaction: ModalSubmitInteraction) {
-        const reason = parseLfgReason(interaction.customId, LFG_MODAL_PREFIX);
+        const reason = this.findGroupManager!.parseLfgReason(interaction.customId, LFG_MODAL_PREFIX);
         return reason ? this.some(reason) : this.none();
     }
 
@@ -69,15 +67,15 @@ export class LfgModalSubmitHandler extends InteractionHandler {
                 return;
             }
 
-            const channel = await fetchFindGroupChannel(this.settingsManager!);
+            const channel = await this.findGroupManager!.fetchFindGroupChannel();
             const author = interaction.user;
             // Nome mostrato nel server (soprannome, altrimenti nome visualizzato o username)
             const authorName = interaction.inCachedGuild() ? interaction.member.displayName : author.displayName;
 
             // Verifica ripetuta all'invio: la modale potrebbe essere stata aperta più volte prima di pubblicare
-            const activeAnnouncement = await findActiveAnnouncement(channel, author.id);
+            const activeAnnouncement = await this.findGroupManager!.findActiveAnnouncement(channel, author.id);
             if (activeAnnouncement) {
-                await interaction.editReply(activeAnnouncementError(activeAnnouncement));
+                await interaction.editReply(this.findGroupManager!.activeAnnouncementError(activeAnnouncement));
                 return;
             }
 

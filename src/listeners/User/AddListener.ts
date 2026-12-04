@@ -1,11 +1,10 @@
 import "reflect-metadata"
 import { autoInjectable } from "tsyringe";
 import { Listener } from '@sapphire/framework';
-import {GuildMember, EmbedBuilder} from "discord.js";
-import * as fs from "fs";
+import {GuildMember} from "discord.js";
 import {SettingsManager} from "../../managers/SettingsManager";
 import {Member, MemberManager} from "../../managers/MemberManager";
-import {buildMemberNotificationEmbed} from "../../utils/MemberNotificationEmbed";
+import {MemberMessageManager} from "../../managers/MemberMessageManager";
 
 @autoInjectable()
 export class AddListener extends Listener {
@@ -15,6 +14,7 @@ export class AddListener extends Listener {
         options: Listener.Options,
         protected settingsManager: SettingsManager,
         protected memberManager: MemberManager,
+        protected memberMessageManager: MemberMessageManager,
     ) {
         super(context, {
             ...options,
@@ -42,25 +42,8 @@ export class AddListener extends Listener {
 
     /** Invia il messaggio di benvenuto in privato. */
     protected async sendWelcomeMessage(member: GuildMember) {
-        const [menuChannelId, presentationsChannelId, supportChannelId, primaryColor] = await Promise.all([
-            this.settingsManager.getMenuChannelId(),
-            this.settingsManager.getPresentationsChannelId(),
-            this.settingsManager.getSupportChannelId(),
-            this.settingsManager.getPrimaryColor(),
-        ]);
-
         try {
-            let welcomeMessage = fs.readFileSync("messages/welcome_private.md", "utf-8");
-            welcomeMessage = welcomeMessage.replace('{{new_member}}', member.toString());
-            welcomeMessage = welcomeMessage.replace('{{menu}}', `<#${menuChannelId}>`);
-            welcomeMessage = welcomeMessage.replace('{{presentations}}', `<#${presentationsChannelId}>`);
-            welcomeMessage = welcomeMessage.replace('{{support}}', `<#${supportChannelId}>`);
-            const embed = new EmbedBuilder()
-                .setTitle('Grazie per essere entrato in Sakura Garden!')
-                .setColor(primaryColor)
-                .setDescription(welcomeMessage)
-                .setImage('https://sakuragarden.it/images/wprivato.png');
-            await member.send({ embeds: [embed] });
+            await this.memberMessageManager.sendWelcomeMessage(member);
         } catch (error) {
             console.error(error);
         }
@@ -100,7 +83,7 @@ export class AddListener extends Listener {
         if (!channel || !channel.isTextBased()) return;
 
         const username = record?.username ?? member.user.username;
-        const embed = buildMemberNotificationEmbed({
+        const embed = this.memberMessageManager.buildNotificationEmbed({
             user: member.user,
             member: record,
             title: returning ? '🌸 Bentornato in giardino!' : '🌱 Nuovo arrivo in giardino!',

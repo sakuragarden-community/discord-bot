@@ -9,12 +9,11 @@ import {
     EVENT_TEMPLATE_EDIT_BUTTON_ID,
     EVENT_TEMPLATE_EDIT_SELECT_MODAL_ID,
     EVENT_TEMPLATE_SELECT_INPUT_ID,
-    eventTemplateOptions,
-    isAdministrator,
+    EventManagementManager,
     NO_PERMISSION_MESSAGE,
     SELECT_MAX_OPTIONS,
-} from '../../utils/EventManagement';
-import { buildSelectionModal } from '../../utils/EventManagementModals';
+} from '../../managers/EventManagementManager';
+import { EventModalManager } from '../../managers/EventModalManager';
 
 /** Modale di selezione aperta da ciascun pulsante. */
 const SELECTION_MODALS: Record<string, { customId: string; title: string; description: string }> = {
@@ -41,6 +40,8 @@ export class EventTemplateSelectButtonHandler extends InteractionHandler {
         context: InteractionHandler.LoaderContext,
         options: InteractionHandler.Options,
         protected eventTemplateManager?: EventTemplateManager,
+        protected eventManagementManager?: EventManagementManager,
+        protected eventModalManager?: EventModalManager,
     ) {
         super(context, {
             ...options,
@@ -54,7 +55,7 @@ export class EventTemplateSelectButtonHandler extends InteractionHandler {
     }
 
     public override async run(interaction: ButtonInteraction, modal: typeof SELECTION_MODALS[string]) {
-        if (!isAdministrator(interaction)) {
+        if (!this.eventManagementManager!.isAdministrator(interaction)) {
             await interaction.reply({ content: NO_PERMISSION_MESSAGE, flags: MessageFlags.Ephemeral });
             return;
         }
@@ -76,11 +77,11 @@ export class EventTemplateSelectButtonHandler extends InteractionHandler {
             console.warn(`[EventTemplateSelectButtonHandler] ${templates.length} template presenti, mostrati solo i primi ${SELECT_MAX_OPTIONS}.`);
         }
 
-        await interaction.showModal(buildSelectionModal({
+        await interaction.showModal(this.eventModalManager!.buildSelectionModal({
             ...modal,
             selectId: EVENT_TEMPLATE_SELECT_INPUT_ID,
             label: 'Template Evento',
-            options: eventTemplateOptions(templates),
+            options: this.eventManagementManager!.eventTemplateOptions(templates),
         }));
     }
 }

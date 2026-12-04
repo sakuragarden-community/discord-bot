@@ -10,11 +10,8 @@ import {
     TextInputStyle,
 } from 'discord.js';
 import { autoInjectable } from 'tsyringe';
-import { SettingsManager } from '../../managers/SettingsManager';
 import {
-    activeAnnouncementError,
-    fetchFindGroupChannel,
-    findActiveAnnouncement,
+    FindGroupManager,
     LFG_DESCRIPTION_INPUT_ID,
     LFG_GAME_INPUT_ID,
     LFG_GAMES,
@@ -22,8 +19,7 @@ import {
     LFG_MODAL_BUTTON_PREFIX,
     LFG_MODAL_PREFIX,
     LfgReason,
-    parseLfgReason,
-} from '../../utils/FindGroup';
+} from '../../managers/FindGroupManager';
 
 /**
  * Apre la modale per la creazione di un annuncio di ricerca gruppo al click di uno dei pulsanti dedicati,
@@ -35,7 +31,7 @@ export class LfgModalButtonHandler extends InteractionHandler {
     public constructor(
         context: InteractionHandler.LoaderContext,
         options: InteractionHandler.Options,
-        protected settingsManager?: SettingsManager,
+        protected findGroupManager?: FindGroupManager,
     ) {
         super(context, {
             ...options,
@@ -44,16 +40,16 @@ export class LfgModalButtonHandler extends InteractionHandler {
     }
 
     public override parse(interaction: ButtonInteraction) {
-        const reason = parseLfgReason(interaction.customId, LFG_MODAL_BUTTON_PREFIX);
+        const reason = this.findGroupManager!.parseLfgReason(interaction.customId, LFG_MODAL_BUTTON_PREFIX);
         return reason ? this.some(reason) : this.none();
     }
 
     public override async run(interaction: ButtonInteraction, reason: LfgReason) {
         try {
-            const channel = await fetchFindGroupChannel(this.settingsManager!);
-            const announcement = await findActiveAnnouncement(channel, interaction.user.id);
+            const channel = await this.findGroupManager!.fetchFindGroupChannel();
+            const announcement = await this.findGroupManager!.findActiveAnnouncement(channel, interaction.user.id);
             if (announcement) {
-                await interaction.reply({ content: activeAnnouncementError(announcement), flags: MessageFlags.Ephemeral });
+                await interaction.reply({ content: this.findGroupManager!.activeAnnouncementError(announcement), flags: MessageFlags.Ephemeral });
                 return;
             }
         } catch (error) {

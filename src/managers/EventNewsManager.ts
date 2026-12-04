@@ -17,14 +17,8 @@ import { autoInjectable } from 'tsyringe';
 import { EventEdition, EventEditionManager } from './EventEditionManager';
 import { Event, EventManager } from './EventManager';
 import { EventTemplate, EventTemplateManager } from './EventTemplateManager';
-import {
-    DISCORD_LIMITS,
-    EVENT_SIGNUP_LINK_LABEL,
-    formatZonedLongDate,
-    formatZonedTime,
-    replaceTemplateVariables,
-    truncate,
-} from '../utils/EventManagement';
+import { DISCORD_LIMITS, EVENT_SIGNUP_LINK_LABEL, EventManagementManager } from './EventManagementManager';
+import { EventScheduleManager } from './EventScheduleManager';
 
 /** Tipo di notizia: la settimana prima riporta il messaggio del template, il giorno stesso un promemoria. */
 export type EventNewsKind = 'week-before' | 'same-day';
@@ -75,6 +69,8 @@ export class EventNewsManager {
         protected eventTemplateManager?: EventTemplateManager,
         protected eventManager?: EventManager,
         protected eventEditionManager?: EventEditionManager,
+        protected eventScheduleManager?: EventScheduleManager,
+        protected eventManagementManager?: EventManagementManager,
     ) {}
 
     /**
@@ -117,7 +113,7 @@ export class EventNewsManager {
         // va lasciato spazio anche al link alle iscrizioni, aggiunto quando il thread esiste
         const footer = [roleMention(event.interest), scheduledEvent?.url].filter(Boolean).join(' ');
         const reserved = footer.length + 2 + (opensSignup ? SIGNUP_LINE_MAX_LENGTH : 0);
-        const text = `${truncate(content, DISCORD_LIMITS.message - reserved)}\n\n${footer}`;
+        const text = `${this.eventManagementManager!.truncate(content, DISCORD_LIMITS.message - reserved)}\n\n${footer}`;
         const message = await channel.send({ content: text, allowedMentions: { roles: [event.interest] } });
 
         const thread = await message.startThread({
@@ -128,7 +124,7 @@ export class EventNewsManager {
         const threadPost = template.discordThreadPost
             ? this.fillNewsVariables(template.discordThreadPost, event, plannedAt)
             : this.buildDefaultThreadPost(template);
-        const firstPost = await thread.send(truncate(threadPost, DISCORD_LIMITS.message));
+        const firstPost = await thread.send(this.eventManagementManager!.truncate(threadPost, DISCORD_LIMITS.message));
         await this.saveNewsThread(edition, thread);
 
         // Le iscrizioni rimandano al messaggio di apertura del thread, non al thread in sé
@@ -219,7 +215,7 @@ export class EventNewsManager {
      * messaggio): il primo contiene il promemoria, i successivi solo le menzioni rimaste.
      */
     protected buildReminderMessages(reminder: string, userIds: string[]): ReminderMessage[] {
-        const messages: ReminderMessage[] = [{ content: truncate(reminder, DISCORD_LIMITS.message), users: [] }];
+        const messages: ReminderMessage[] = [{ content: this.eventManagementManager!.truncate(reminder, DISCORD_LIMITS.message), users: [] }];
 
         for (const id of userIds) {
             const current = messages[messages.length - 1];
@@ -250,7 +246,7 @@ export class EventNewsManager {
 
         try {
             await scheduledEvent.edit({
-                description: truncate([summary, signupLine, ...body].join('\n'), DISCORD_LIMITS.eventDescription),
+                description: this.eventManagementManager!.truncate([summary, signupLine, ...body].join('\n'), DISCORD_LIMITS.eventDescription),
                 reason: 'Link alle iscrizioni nel thread della notizia',
             });
         } catch (error) {
@@ -283,8 +279,8 @@ export class EventNewsManager {
      */
     protected buildThreadName(template: EventTemplate, plannedAt: Date): string {
         const prefix = '💬 ';
-        const suffix = ` | ${formatZonedLongDate(plannedAt)}`;
-        const title = truncate(template.discordEventTitle, DISCORD_LIMITS.threadName - prefix.length - suffix.length);
+        const suffix = ` | ${this.eventScheduleManager!.formatZonedLongDate(plannedAt)}`;
+        const title = this.eventManagementManager!.truncate(template.discordEventTitle, DISCORD_LIMITS.threadName - prefix.length - suffix.length);
         return `${prefix}${title}${suffix}`;
     }
 
@@ -295,16 +291,16 @@ export class EventNewsManager {
      * - `{{partecipanti}}`: numero massimo di partecipanti dell'evento, anche se `0`.
      */
     protected fillNewsVariables(content: string, event: Event, plannedAt: Date): string {
-        return replaceTemplateVariables(content, {
-            data: formatZonedLongDate(plannedAt),
-            ora: formatZonedTime(plannedAt),
+        return this.eventManagementManager!.replaceTemplateVariables(content, {
+            data: this.eventScheduleManager!.formatZonedLongDate(plannedAt),
+            ora: this.eventScheduleManager!.formatZonedTime(plannedAt),
             partecipanti: String(event.maxParticipants),
         });
     }
 
     /** Promemoria generico del giorno stesso, al posto del messaggio del template. */
     protected buildReminder(template: EventTemplate, plannedAt: Date): string {
-        return `📢 **Oggi alle ore ${formatZonedTime(plannedAt)}** si terrà l'evento **${template.discordEventTitle}**: vi aspettiamo! 🌸`;
+        return `📢 **Oggi alle ore ${this.eventScheduleManager!.formatZonedTime(plannedAt)}** si terrà l'evento **${template.discordEventTitle}**: vi aspettiamo! 🌸`;
     }
 
     /** Apertura del thread quando il template non ne specifica una. */

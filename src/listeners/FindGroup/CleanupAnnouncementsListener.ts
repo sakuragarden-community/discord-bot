@@ -4,7 +4,7 @@ import { Listener } from '@sapphire/framework';
 import { AnyThreadChannel, ChannelType, Events, Message, TextChannel } from 'discord.js';
 import { autoInjectable } from 'tsyringe';
 import { SettingsManager } from '../../managers/SettingsManager';
-import { LFG_MAX_AGE_MS } from '../../utils/FindGroup';
+import { LFG_MAX_AGE_MS } from '../../managers/FindGroupManager';
 
 /** Allo scoccare di ogni ora. */
 const CLEANUP_CRON = new Cron('0 * * * *');

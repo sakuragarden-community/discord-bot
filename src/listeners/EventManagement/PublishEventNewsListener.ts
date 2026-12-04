@@ -9,8 +9,8 @@ import {
     EVENT_NEWS_HOUR,
     EVENT_NEWS_WEEK_BEFORE_DAYS as WEEK_BEFORE_DAYS,
     EVENTS_TIME_ZONE,
-    startOfZonedDay,
-} from '../../utils/EventManagement';
+    EventScheduleManager,
+} from '../../managers/EventScheduleManager';
 
 /**
  * Ogni giorno alle 12:00 ora italiana. `@sapphire/cron` lavora solo in UTC, mentre `node-cron` accetta il fuso
@@ -35,6 +35,7 @@ export class PublishEventNewsListener extends Listener {
         options: Listener.Options,
         protected eventEditionManager?: EventEditionManager,
         protected eventNewsManager?: EventNewsManager,
+        protected eventScheduleManager?: EventScheduleManager,
     ) {
         super(context, {
             ...options,
@@ -55,10 +56,13 @@ export class PublishEventNewsListener extends Listener {
 
     protected async publishDailyNews(now: Date) {
         const [sameDay, weekBefore] = await Promise.all([
-            this.eventEditionManager!.listPlannedBetween(startOfZonedDay(now), startOfZonedDay(now, 1)),
             this.eventEditionManager!.listPlannedBetween(
-                startOfZonedDay(now, WEEK_BEFORE_DAYS),
-                startOfZonedDay(now, WEEK_BEFORE_DAYS + 1),
+                this.eventScheduleManager!.startOfZonedDay(now),
+                this.eventScheduleManager!.startOfZonedDay(now, 1),
+            ),
+            this.eventEditionManager!.listPlannedBetween(
+                this.eventScheduleManager!.startOfZonedDay(now, WEEK_BEFORE_DAYS),
+                this.eventScheduleManager!.startOfZonedDay(now, WEEK_BEFORE_DAYS + 1),
             ),
         ]);
 

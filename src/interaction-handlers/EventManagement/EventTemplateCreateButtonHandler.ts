@@ -5,14 +5,16 @@ import { autoInjectable } from 'tsyringe';
 import { Event, EventManager } from '../../managers/EventManager';
 import {
     EVENT_TEMPLATE_CREATE_BUTTON_ID,
-    isAdministrator,
+    EVENT_TEMPLATE_CREATE_SELECT_MODAL_ID,
+    EVENT_TEMPLATE_EVENT_INPUT_ID,
+    EventManagementManager,
     NO_PERMISSION_MESSAGE,
     SELECT_MAX_OPTIONS,
-} from '../../utils/EventManagement';
-import { buildEventTemplateModal } from '../../utils/EventManagementModals';
+} from '../../managers/EventManagementManager';
+import { EventModalManager } from '../../managers/EventModalManager';
 
 /**
- * Apre il primo passo della creazione di un template evento, con gli eventi caricati dalle API.
+ * Apre la modale in cui scegliere l'evento a cui associare il nuovo template, con gli eventi caricati dalle API.
  * Riservato agli amministratori.
  */
 @autoInjectable()
@@ -22,6 +24,8 @@ export class EventTemplateCreateButtonHandler extends InteractionHandler {
         context: InteractionHandler.LoaderContext,
         options: InteractionHandler.Options,
         protected eventManager?: EventManager,
+        protected eventManagementManager?: EventManagementManager,
+        protected eventModalManager?: EventModalManager,
     ) {
         super(context, {
             ...options,
@@ -34,7 +38,7 @@ export class EventTemplateCreateButtonHandler extends InteractionHandler {
     }
 
     public override async run(interaction: ButtonInteraction) {
-        if (!isAdministrator(interaction)) {
+        if (!this.eventManagementManager!.isAdministrator(interaction)) {
             await interaction.reply({ content: NO_PERMISSION_MESSAGE, flags: MessageFlags.Ephemeral });
             return;
         }
@@ -56,6 +60,13 @@ export class EventTemplateCreateButtonHandler extends InteractionHandler {
             console.warn(`[EventTemplateCreateButtonHandler] ${events.length} eventi presenti, mostrati solo i primi ${SELECT_MAX_OPTIONS}.`);
         }
 
-        await interaction.showModal(buildEventTemplateModal(events));
+        await interaction.showModal(this.eventModalManager!.buildSelectionModal({
+            customId: EVENT_TEMPLATE_CREATE_SELECT_MODAL_ID,
+            title: 'Crea Template Evento',
+            selectId: EVENT_TEMPLATE_EVENT_INPUT_ID,
+            label: 'Evento',
+            description: 'Dopo la conferma potrai compilare i dati del template',
+            options: this.eventManagementManager!.eventOptions(events),
+        }));
     }
 }

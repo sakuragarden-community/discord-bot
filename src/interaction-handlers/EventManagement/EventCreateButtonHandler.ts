@@ -2,23 +2,24 @@ import "reflect-metadata";
 import { InteractionHandler, InteractionHandlerTypes } from '@sapphire/framework';
 import { ButtonInteraction, MessageFlags } from 'discord.js';
 import { autoInjectable } from 'tsyringe';
-import { Section, SectionManager } from '../../managers/SectionManager';
 import {
     EVENT_CREATE_BUTTON_ID,
-    isAdministrator,
+    EventDraft,
+    EventManagementManager,
     NO_PERMISSION_MESSAGE,
-    SELECT_MAX_OPTIONS,
-} from '../../utils/EventManagement';
-import { buildEventModal } from '../../utils/EventManagementModals';
+} from '../../managers/EventManagementManager';
 
-/** Apre la modale di creazione di un evento, con le sezioni caricate dalle API. Riservato agli amministratori. */
+/**
+ * Pulsante "Crea Evento": apre una bozza vuota e risponde con i pulsanti per compilare i dati e salvare.
+ * Riservato agli amministratori.
+ */
 @autoInjectable()
 export class EventCreateButtonHandler extends InteractionHandler {
 
     public constructor(
         context: InteractionHandler.LoaderContext,
         options: InteractionHandler.Options,
-        protected sectionManager?: SectionManager,
+        protected eventManagementManager?: EventManagementManager,
     ) {
         super(context, {
             ...options,
@@ -31,28 +32,16 @@ export class EventCreateButtonHandler extends InteractionHandler {
     }
 
     public override async run(interaction: ButtonInteraction) {
-        if (!isAdministrator(interaction)) {
+        if (!this.eventManagementManager!.isAdministrator(interaction)) {
             await interaction.reply({ content: NO_PERMISSION_MESSAGE, flags: MessageFlags.Ephemeral });
             return;
         }
 
-        let sections: Section[];
-        try {
-            sections = await this.sectionManager!.listAll({ sort: 'name,asc' });
-        } catch (error) {
-            console.error('[EventCreateButtonHandler] Errore durante il caricamento delle sezioni:', error);
-            await interaction.reply({ content: '❌ Non è stato possibile caricare le sezioni, riprova più tardi.', flags: MessageFlags.Ephemeral });
-            return;
-        }
+        await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
-        if (sections.length === 0) {
-            await interaction.reply({ content: '❌ Non è presente nessuna sezione: creane almeno una prima di creare un evento.', flags: MessageFlags.Ephemeral });
-            return;
-        }
-        if (sections.length > SELECT_MAX_OPTIONS) {
-            console.warn(`[EventCreateButtonHandler] ${sections.length} sezioni presenti, mostrate solo le prime ${SELECT_MAX_OPTIONS}.`);
-        }
+        const draft: EventDraft = {};
+        this.eventManagementManager!.saveEventDraft(interaction.user.id, draft);
 
-        await interaction.showModal(buildEventModal(sections));
+        await interaction.editReply(this.eventManagementManager!.buildEventDraftMessage(draft));
     }
 }
