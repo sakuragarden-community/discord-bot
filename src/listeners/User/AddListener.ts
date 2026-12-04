@@ -42,11 +42,10 @@ export class AddListener extends Listener {
 
     /** Invia il messaggio di benvenuto in privato. */
     protected async sendWelcomeMessage(member: GuildMember) {
-        const [menuChannelId, presentationsChannelId, supportChannelId, eventsChannelId, primaryColor] = await Promise.all([
+        const [menuChannelId, presentationsChannelId, supportChannelId, primaryColor] = await Promise.all([
             this.settingsManager.getMenuChannelId(),
             this.settingsManager.getPresentationsChannelId(),
             this.settingsManager.getSupportChannelId(),
-            this.settingsManager.getEventsChannelId(),
             this.settingsManager.getPrimaryColor(),
         ]);
 
@@ -56,7 +55,6 @@ export class AddListener extends Listener {
             welcomeMessage = welcomeMessage.replace('{{menu}}', `<#${menuChannelId}>`);
             welcomeMessage = welcomeMessage.replace('{{presentations}}', `<#${presentationsChannelId}>`);
             welcomeMessage = welcomeMessage.replace('{{support}}', `<#${supportChannelId}>`);
-            welcomeMessage = welcomeMessage.replace('{{events}}', `<#${eventsChannelId}>`);
             const embed = new EmbedBuilder()
                 .setTitle('Grazie per essere entrato in Sakura Garden!')
                 .setColor(primaryColor)

@@ -117,11 +117,6 @@ export class SettingsManager {
         return this.getSetting("general/channels/presentations");
     }
 
-    public async getEventsChannelId()
-    {
-        return this.getSetting("channels/info/events");
-    }
-
     public async getSupportChannelId()
     {
         return this.getSetting("general/info/support");
