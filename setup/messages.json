@@ -515,6 +515,12 @@
             "id": "event-plan-button",
             "label": "📅 Pianifica Evento",
             "style": "success"
+          },
+          {
+            "type": "modal",
+            "id": "event-plan-delete-button",
+            "label": "🗑️ Cancella Pianificazione",
+            "style": "danger"
           }
         ]
       },
@@ -555,19 +561,19 @@
           {
             "type": "modal",
             "id": "event-template-create-button",
-            "label": "📝 Crea Template Evento",
+            "label": "📝 Crea Template",
             "style": "secondary"
           },
           {
             "type": "modal",
             "id": "event-template-edit-button",
-            "label": "✏️ Modifica Template Evento",
+            "label": "✏️ Modifica Template",
             "style": "secondary"
           },
           {
             "type": "modal",
             "id": "event-template-delete-button",
-            "label": "🗑️ Cancella Template Evento",
+            "label": "🗑️ Cancella Template",
             "style": "danger"
           }
         ]

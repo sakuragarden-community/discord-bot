@@ -1,18 +1,13 @@
 import "reflect-metadata";
 import { InteractionHandler, InteractionHandlerTypes } from '@sapphire/framework';
-import { Attachment, MessageFlags, ModalSubmitInteraction } from 'discord.js';
-import axios from 'axios';
+import { MessageFlags, ModalSubmitInteraction } from 'discord.js';
 import { autoInjectable } from 'tsyringe';
 import { EventManager } from '../../managers/EventManager';
-import { EVENT_TEMPLATE_LIMITS } from '../../managers/EventTemplateManager';
 import {
-    EVENT_IMAGE_TYPES,
     EVENT_TEMPLATE_DESCRIPTION_INPUT_ID,
     EVENT_TEMPLATE_DETAILS_MODAL_ID,
     EVENT_TEMPLATE_DRAFT_EXPIRED_MESSAGE,
     EVENT_TEMPLATE_EVENT_INPUT_ID,
-    EVENT_TEMPLATE_FIELD_LABELS,
-    EVENT_TEMPLATE_IMAGE_INPUT_ID,
     EVENT_TEMPLATE_NAME_INPUT_ID,
     EVENT_TEMPLATE_TITLE_INPUT_ID,
     EventManagementManager,
@@ -22,7 +17,7 @@ import {
 
 /**
  * Prima parte del template (dati dell'evento Discord): salva i valori nella bozza e aggiorna il messaggio con i
- * pulsanti. L'immagine, se caricata, viene scaricata subito perché l'URL dell'allegato scade.
+ * pulsanti. L'immagine si carica a parte, vedi {@link EventTemplateImageModalSubmitHandler}.
  */
 @autoInjectable()
 export class EventTemplateDetailsModalSubmitHandler extends InteractionHandler {
@@ -80,43 +75,8 @@ export class EventTemplateDetailsModalSubmitHandler extends InteractionHandler {
             }
         }
 
-        // Testi ed evento vengono salvati anche se l'immagine non è valida, così non vanno reinseriti
-        const image = interaction.fields.getUploadedFiles(EVENT_TEMPLATE_IMAGE_INPUT_ID, false)?.first();
-        if (image) {
-            const imageError = this.validateImage(image);
-            if (imageError) {
-                notices.push(this.eventManagementManager!.validationError(EVENT_TEMPLATE_FIELD_LABELS.discordEventImage, imageError));
-            } else {
-                try {
-                    values.discordEventImage = await this.downloadAsDataUri(image);
-                } catch (error) {
-                    console.error('[EventTemplateDetailsModalSubmitHandler] Errore durante il download dell\'immagine:', error);
-                    notices.push('❌ Non è stato possibile leggere l\'immagine caricata, riprova più tardi.');
-                }
-            }
-        }
-
         const updated = this.eventManagementManager!.updateEventTemplateDraft(interaction.user.id, values) ?? draft;
         const notice = notices.length > 0 ? notices.join('\n') : '✅ Dati dell\'evento Discord salvati.';
         await interaction.editReply(this.eventManagementManager!.buildEventTemplateDraftMessage(updated, notice));
-    }
-
-    /** Ritorna il motivo per cui l'immagine non è accettabile, o `null` se è valida. */
-    protected validateImage(image: Attachment): string | null {
-        const contentType = image.contentType?.split(';')[0].trim();
-        if (!contentType || !(EVENT_IMAGE_TYPES as readonly string[]).includes(contentType)) {
-            return 'deve essere un file PNG, JPEG, GIF o WEBP';
-        }
-        if (image.size > EVENT_TEMPLATE_LIMITS.imageBytes) {
-            return 'non può superare i 4 MB';
-        }
-        return null;
-    }
-
-    /** Scarica l'allegato e lo codifica come data URI, l'unico formato che sopravvive alla scadenza dell'URL. */
-    protected async downloadAsDataUri(image: Attachment): Promise<string> {
-        const response = await axios.get<ArrayBuffer>(image.url, { responseType: 'arraybuffer' });
-        const contentType = image.contentType!.split(';')[0].trim();
-        return `data:${contentType};base64,${Buffer.from(response.data).toString('base64')}`;
     }
 }

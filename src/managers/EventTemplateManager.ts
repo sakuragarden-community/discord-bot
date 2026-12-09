@@ -16,6 +16,10 @@ export interface EventTemplate {
     discordNewsContent: string;
     /** `null` se il thread va aperto con l'invito generico a commentare. */
     discordThreadPost: string | null;
+    /** `0` indica nessun limite. */
+    maxParticipants: number;
+    /** `false` se la partecipazione richiede un'iscrizione. */
+    isOpen: boolean;
 }
 
 /** Payload di creazione e aggiornamento (semantica `PUT`). */
@@ -29,6 +33,8 @@ export interface EventTemplateRequest {
     discordNewsChannel: string;
     discordNewsContent: string;
     discordThreadPost?: string | null;
+    maxParticipants?: number;
+    isOpen: boolean;
 }
 
 /** Limiti di lunghezza imposti dalle API sui campi del template. */

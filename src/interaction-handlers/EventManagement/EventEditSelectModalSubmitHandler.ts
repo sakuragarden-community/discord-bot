@@ -58,8 +58,6 @@ export class EventEditSelectModalSubmitHandler extends InteractionHandler {
             name: event.name,
             sectionId: event.sectionId,
             interest: event.interest,
-            maxParticipants: event.maxParticipants,
-            isOpen: event.isOpen,
         };
         this.eventManagementManager!.saveEventDraft(interaction.user.id, draft);
 

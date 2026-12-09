@@ -15,6 +15,7 @@ import { EventTemplate } from './EventTemplateManager';
 
 /** Custom ID dei pulsanti pubblicati nel canale eventsManagement (vedi setup/messages.json). */
 export const EVENT_PLAN_BUTTON_ID = 'event-plan-button';
+export const EVENT_PLAN_DELETE_BUTTON_ID = 'event-plan-delete-button';
 export const EVENT_CREATE_BUTTON_ID = 'event-create-button';
 export const EVENT_TEMPLATE_CREATE_BUTTON_ID = 'event-template-create-button';
 export const EVENT_EDIT_BUTTON_ID = 'event-edit-button';
@@ -32,6 +33,8 @@ export const EVENT_SELECT_INPUT_ID = 'event-select';
 export const EVENT_TEMPLATE_EDIT_SELECT_MODAL_ID = 'event-template-edit-select-modal';
 export const EVENT_TEMPLATE_DELETE_SELECT_MODAL_ID = 'event-template-delete-select-modal';
 export const EVENT_TEMPLATE_SELECT_INPUT_ID = 'event-template-select';
+export const EVENT_PLAN_DELETE_SELECT_MODAL_ID = 'event-plan-delete-select-modal';
+export const EVENT_EDITION_SELECT_INPUT_ID = 'event-edition-select';
 
 /**
  * "Crea Evento" e "Modifica Evento" (dopo la scelta dell'evento): il bot risponde con due pulsanti, uno che apre la
@@ -43,17 +46,20 @@ export const EVENT_SAVE_BUTTON_ID = 'event-save-button';
 export const EVENT_NAME_INPUT_ID = 'event-name';
 export const EVENT_SECTION_INPUT_ID = 'event-section';
 export const EVENT_INTEREST_INPUT_ID = 'event-interest';
-export const EVENT_MAX_PARTICIPANTS_INPUT_ID = 'event-max-participants';
-export const EVENT_IS_OPEN_INPUT_ID = 'event-is-open';
 
 /**
  * "Crea Template Evento" e "Modifica Template Evento": una prima modale sceglie l'evento (o il template da modificare),
- * poi il bot risponde con tre pulsanti — dati dell'evento Discord, notizia e thread, salvataggio — da usare in
- * qualsiasi ordine. I valori inseriti restano in una bozza in memoria fino al salvataggio.
+ * poi il bot risponde con i pulsanti delle varie parti — dati dell'evento Discord, immagine, partecipazione, notizia e
+ * thread — e quello di salvataggio, da usare in qualsiasi ordine. I valori inseriti restano in una bozza in memoria
+ * fino al salvataggio.
  */
 export const EVENT_TEMPLATE_CREATE_SELECT_MODAL_ID = 'event-template-create-select-modal';
 export const EVENT_TEMPLATE_DETAILS_BUTTON_ID = 'event-template-details-button';
 export const EVENT_TEMPLATE_DETAILS_MODAL_ID = 'event-template-details-modal';
+export const EVENT_TEMPLATE_IMAGE_BUTTON_ID = 'event-template-image-button';
+export const EVENT_TEMPLATE_IMAGE_MODAL_ID = 'event-template-image-modal';
+export const EVENT_TEMPLATE_PARTICIPATION_BUTTON_ID = 'event-template-participation-button';
+export const EVENT_TEMPLATE_PARTICIPATION_MODAL_ID = 'event-template-participation-modal';
 export const EVENT_TEMPLATE_NEWS_BUTTON_ID = 'event-template-news-button';
 export const EVENT_TEMPLATE_NEWS_MODAL_ID = 'event-template-news-modal';
 export const EVENT_TEMPLATE_SAVE_BUTTON_ID = 'event-template-save-button';
@@ -62,6 +68,8 @@ export const EVENT_TEMPLATE_NAME_INPUT_ID = 'event-template-name';
 export const EVENT_TEMPLATE_TITLE_INPUT_ID = 'event-template-title';
 export const EVENT_TEMPLATE_DESCRIPTION_INPUT_ID = 'event-template-description';
 export const EVENT_TEMPLATE_IMAGE_INPUT_ID = 'event-template-image';
+export const EVENT_TEMPLATE_MAX_PARTICIPANTS_INPUT_ID = 'event-template-max-participants';
+export const EVENT_TEMPLATE_IS_OPEN_INPUT_ID = 'event-template-is-open';
 export const EVENT_TEMPLATE_NEWS_CHANNEL_INPUT_ID = 'event-template-news-channel';
 export const EVENT_TEMPLATE_NEWS_CONTENT_INPUT_ID = 'event-template-news-content';
 export const EVENT_TEMPLATE_THREAD_POST_INPUT_ID = 'event-template-thread-post';
@@ -110,6 +118,8 @@ export interface EventTemplateDraft {
     discordNewsChannel?: string;
     discordNewsContent?: string;
     discordThreadPost?: string | null;
+    maxParticipants?: number;
+    isOpen?: boolean;
 }
 
 /**
@@ -123,8 +133,6 @@ export interface EventDraft {
     sectionId?: number;
     /** ID del ruolo Discord di interesse, già verificato. */
     interest?: string;
-    maxParticipants?: number;
-    isOpen?: boolean;
 }
 
 /** Inattività dopo cui una bozza (evento o template) viene scartata: il tempo riparte a ogni modale inviata. */
@@ -139,8 +147,6 @@ export const EVENT_FIELD_LABELS: Record<string, string> = {
     name: 'Nome',
     sectionId: 'Sezione',
     interest: 'Interesse',
-    maxParticipants: 'Numero di partecipanti',
-    isOpen: 'Evento aperto',
 };
 
 export const EVENT_TEMPLATE_DRAFT_EXPIRED_MESSAGE =
@@ -157,6 +163,8 @@ export const EVENT_TEMPLATE_FIELD_LABELS: Record<string, string> = {
     discordNewsChannel: 'Canale Notizie Discord',
     discordNewsContent: 'Messaggio per Canale Notizie Discord',
     discordThreadPost: 'Messaggio per Thread nel Canale Notizie',
+    maxParticipants: 'Numero di partecipanti',
+    isOpen: 'Evento aperto',
 };
 
 /** Tipo di bozza: ogni utente può averne al massimo una per tipo. */
@@ -234,12 +242,12 @@ export class EventManagementManager {
      * Descrizione dell'evento Discord: una riga di riepilogo, seguita dalla descrizione del template, es.
      * `**🎨 Arte | 👥 Max 12 persone | ✅ Partecipazione libera**`.
      */
-    public buildDiscordEventDescription(event: Event, role: Role, description: string): string {
+    public buildDiscordEventDescription(template: EventTemplate, role: Role): string {
         const roleLabel = [role.unicodeEmoji, role.name].filter(Boolean).join(' ');
-        const participants = event.maxParticipants === 0 ? 'Nessun limite' : `Max ${event.maxParticipants} persone`;
-        const access = event.isOpen ? '✅ Partecipazione libera' : '🔒 Iscrizione richiesta';
+        const participants = template.maxParticipants === 0 ? 'Nessun limite' : `Max ${template.maxParticipants} persone`;
+        const access = template.isOpen ? '✅ Partecipazione libera' : '🔒 Iscrizione richiesta';
 
-        return this.truncate(`**${roleLabel} | 👥 ${participants} | ${access}**\n${description}`, DISCORD_LIMITS.eventDescription);
+        return this.truncate(`**${roleLabel} | 👥 ${participants} | ${access}**\n${template.discordEventDescription}`, DISCORD_LIMITS.eventDescription);
     }
 
     public saveEventDraft(userId: string, draft: EventDraft): void {
@@ -278,7 +286,7 @@ export class EventManagementManager {
 
     /** Campi obbligatori ancora vuoti nella bozza dell'evento, come etichette da mostrare all'utente. */
     public getMissingEventFields(draft: EventDraft): string[] {
-        const required: (keyof EventDraft)[] = ['name', 'sectionId', 'interest', 'maxParticipants', 'isOpen'];
+        const required: (keyof EventDraft)[] = ['name', 'sectionId', 'interest'];
         return required
             .filter((field) => draft[field] === undefined || draft[field] === '')
             .map((field) => EVENT_FIELD_LABELS[field]);
@@ -301,7 +309,7 @@ export class EventManagementManager {
             loading,
             lines: [
                 `📝 ${action}`,
-                `${complete ? '✅' : '⬜'} Dati dell'evento: nome, sezione, interesse, partecipanti e accesso`,
+                `${complete ? '✅' : '⬜'} Dati dell'evento: nome, sezione e interesse`,
             ],
             help: 'Compila i dati con il pulsante, poi premi **Salva**.',
             buttons: [
@@ -323,15 +331,19 @@ export class EventManagementManager {
             'discordEventImage',
             'discordNewsChannel',
             'discordNewsContent',
+            'maxParticipants',
+            'isOpen',
         ];
         return required
+            // `0` e `false` sono valori validi: manca solo ciò che non è mai stato compilato
+            .filter((field) => draft[field] === undefined || draft[field] === null || draft[field] === '')
             // In modifica, senza una nuova immagine resta quella attuale
-            .filter((field) => !draft[field] && !(field === 'discordEventImage' && draft.existing))
+            .filter((field) => !(field === 'discordEventImage' && draft.existing))
             .map((field) => EVENT_TEMPLATE_FIELD_LABELS[field]);
     }
 
     /**
-     * Messaggio di riepilogo della bozza, con i tre pulsanti per compilare le due parti e salvare. `notice` è l'esito
+     * Messaggio di riepilogo della bozza, con i pulsanti per compilare le varie parti e salvare. `notice` è l'esito
      * dell'ultima operazione (conferma o errore), mostrato in cima.
      *
      * Con `loading` il messaggio indica che il salvataggio è in corso e i pulsanti sono disattivati, così non si
@@ -342,8 +354,9 @@ export class EventManagementManager {
         notice?: string,
         { loading = false }: { loading?: boolean } = {},
     ): InteractionEditReplyOptions {
-        const details = Boolean(draft.name && draft.discordEventTitle && draft.discordEventDescription
-            && (draft.discordEventImage || draft.existing));
+        const details = Boolean(draft.name && draft.discordEventTitle && draft.discordEventDescription);
+        const image = Boolean(draft.discordEventImage || draft.existing);
+        const participation = draft.maxParticipants !== undefined && draft.isOpen !== undefined;
         const news = Boolean(draft.discordNewsChannel && draft.discordNewsContent);
         const status = (done: boolean) => done ? '✅' : '⬜';
         const action = draft.existing ? `Modifica del template **${draft.existing.name}**` : 'Nuovo template';
@@ -353,19 +366,29 @@ export class EventManagementManager {
             loading,
             lines: [
                 `📝 ${action} per l'evento **${draft.eventName}**`,
-                `${status(details)} Evento Discord: nome, titolo, descrizione e immagine`,
+                `${status(details)} Evento Discord: nome, titolo e descrizione`,
+                `${status(image)} Immagine dell'evento Discord${draft.existing && !draft.discordEventImage ? ' (attuale)' : ''}`,
+                `${status(participation)} Partecipazione: numero di partecipanti e accesso`,
                 `${status(news)} Notizia e thread`,
             ],
-            help: 'Compila le due parti con i pulsanti, poi premi **Salva**.',
+            help: 'Compila le varie parti con i pulsanti, poi premi **Salva**.',
             buttons: [
                 new ButtonBuilder()
                     .setCustomId(EVENT_TEMPLATE_DETAILS_BUTTON_ID)
                     .setStyle(ButtonStyle.Primary)
                     .setLabel('1. Evento Discord'),
                 new ButtonBuilder()
+                    .setCustomId(EVENT_TEMPLATE_IMAGE_BUTTON_ID)
+                    .setStyle(ButtonStyle.Primary)
+                    .setLabel(draft.existing ? '2. Cambia immagine' : '2. Immagine'),
+                new ButtonBuilder()
+                    .setCustomId(EVENT_TEMPLATE_PARTICIPATION_BUTTON_ID)
+                    .setStyle(ButtonStyle.Primary)
+                    .setLabel('3. Partecipazione'),
+                new ButtonBuilder()
                     .setCustomId(EVENT_TEMPLATE_NEWS_BUTTON_ID)
                     .setStyle(ButtonStyle.Primary)
-                    .setLabel('2. Notizia e thread'),
+                    .setLabel('4. Notizia e thread'),
             ],
             saveButtonId: EVENT_TEMPLATE_SAVE_BUTTON_ID,
         });

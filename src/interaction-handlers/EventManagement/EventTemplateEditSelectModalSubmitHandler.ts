@@ -64,6 +64,8 @@ export class EventTemplateEditSelectModalSubmitHandler extends InteractionHandle
             discordNewsChannel: template.discordNewsChannel,
             discordNewsContent: template.discordNewsContent,
             discordThreadPost: template.discordThreadPost,
+            maxParticipants: template.maxParticipants,
+            isOpen: template.isOpen,
         };
         this.eventManagementManager!.saveEventTemplateDraft(interaction.user.id, draft);
 

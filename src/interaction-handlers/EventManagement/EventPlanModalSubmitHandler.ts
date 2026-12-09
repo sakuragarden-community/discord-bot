@@ -206,7 +206,7 @@ export class EventPlanModalSubmitHandler extends InteractionHandler {
 
         return guild.scheduledEvents.create({
             name: template.discordEventTitle,
-            description: this.eventManagementManager!.buildDiscordEventDescription(event, role, template.discordEventDescription),
+            description: this.eventManagementManager!.buildDiscordEventDescription(template, role),
             image,
             scheduledStartTime: plannedAt,
             privacyLevel: GuildScheduledEventPrivacyLevel.GuildOnly,

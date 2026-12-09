@@ -11,10 +11,6 @@ export interface Event {
     name: string;
     /** ID del ruolo Discord di riferimento. */
     interest: string;
-    /** `0` indica nessun limite. */
-    maxParticipants: number;
-    /** `false` se la partecipazione richiede un'iscrizione. */
-    isOpen: boolean;
 }
 
 /** Payload di creazione e aggiornamento (semantica `PUT`). */
@@ -22,8 +18,6 @@ export interface EventRequest {
     sectionId: number;
     name: string;
     interest: string;
-    maxParticipants?: number;
-    isOpen: boolean;
 }
 
 /** Manager delle API REST dell'entità `Event`. */

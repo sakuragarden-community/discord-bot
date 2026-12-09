@@ -68,6 +68,8 @@ export class EventTemplateSaveButtonHandler extends InteractionHandler {
                 discordNewsChannel: draft.discordNewsChannel!,
                 discordNewsContent: draft.discordNewsContent!,
                 discordThreadPost: draft.discordThreadPost ?? null,
+                maxParticipants: draft.maxParticipants!,
+                isOpen: draft.isOpen!,
             };
 
             const template = existing

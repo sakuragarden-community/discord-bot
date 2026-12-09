@@ -15,7 +15,7 @@ import {
 } from 'discord.js';
 import { autoInjectable } from 'tsyringe';
 import { EventEdition, EventEditionManager } from './EventEditionManager';
-import { Event, EventManager } from './EventManager';
+import { EventManager } from './EventManager';
 import { EventTemplate, EventTemplateManager } from './EventTemplateManager';
 import { DISCORD_LIMITS, EVENT_SIGNUP_LINK_LABEL, EventManagementManager } from './EventManagementManager';
 import { EventScheduleManager } from './EventScheduleManager';
@@ -38,6 +38,11 @@ function buildSignupHeading(signupUrl: string): string {
 const SIGNUP_LINE_MAX_LENGTH = 1 + buildSignupHeading(
     'https://discord.com/channels/00000000000000000000/00000000000000000000/00000000000000000000',
 ).length;
+
+/** Codici d'errore di Discord per risorse già eliminate, ignorati durante la cancellazione di una pianificazione. */
+const UNKNOWN_CHANNEL = 10003;
+const UNKNOWN_MESSAGE = 10008;
+const UNKNOWN_SCHEDULED_EVENT = 10070;
 
 /** Massimo di utenti per pagina dell'endpoint degli iscritti a un evento e per `allowedMentions.users`. */
 const MAX_USERS_PER_REQUEST = 100;
@@ -105,9 +110,9 @@ export class EventNewsManager {
         }
 
         // Per gli eventi chiusi la notizia apre le iscrizioni nel thread
-        const opensSignup = !event.isOpen;
+        const opensSignup = !template.isOpen;
         const plannedAt = new Date(edition.plannedAt);
-        const content = this.fillNewsVariables(template.discordNewsContent, event, plannedAt);
+        const content = this.fillNewsVariables(template.discordNewsContent, template, plannedAt);
 
         // Riga finale: tag del ruolo di interesse e link all'evento. Si tronca solo il contenuto, per non perderla;
         // va lasciato spazio anche al link alle iscrizioni, aggiunto quando il thread esiste
@@ -122,7 +127,7 @@ export class EventNewsManager {
             reason: `Commenti all'evento "${template.discordEventTitle}"`,
         });
         const threadPost = template.discordThreadPost
-            ? this.fillNewsVariables(template.discordThreadPost, event, plannedAt)
+            ? this.fillNewsVariables(template.discordThreadPost, template, plannedAt)
             : this.buildDefaultThreadPost(template);
         const firstPost = await thread.send(this.eventManagementManager!.truncate(threadPost, DISCORD_LIMITS.message));
         await this.saveNewsThread(edition, thread);
@@ -267,10 +272,67 @@ export class EventNewsManager {
         try {
             return await guild.scheduledEvents.fetch(edition.discordEventId);
         } catch (error) {
-            // Unknown Guild Scheduled Event
-            if ((error as { code?: number }).code === 10070) return undefined;
+            if (this.isDiscordError(error, UNKNOWN_SCHEDULED_EVENT)) return undefined;
             throw error;
         }
+    }
+
+    /**
+     * Elimina l'evento programmato su Discord dell'edizione. Ritorna `false` se l'edizione non ne ha uno o se è già
+     * stato eliminato.
+     */
+    public async deleteScheduledEvent(guild: Guild, edition: EventEdition): Promise<boolean> {
+        if (!edition.discordEventId) return false;
+
+        try {
+            await guild.scheduledEvents.delete(edition.discordEventId);
+            return true;
+        } catch (error) {
+            if (this.isDiscordError(error, UNKNOWN_SCHEDULED_EVENT)) return false;
+            throw error;
+        }
+    }
+
+    /**
+     * Elimina la notizia della settimana prima dell'edizione e il suo thread. Il thread nasce dalla notizia, quindi ne
+     * condivide l'ID: se il thread è già stato eliminato, la notizia si cerca con lo stesso ID nel canale notizie del
+     * template. Ritorna `false` se la notizia non è mai stata pubblicata o se era già stata eliminata.
+     */
+    public async deleteNews(client: Client, edition: EventEdition, template: EventTemplate | null): Promise<boolean> {
+        const threadId = edition.discordNewsThreadId;
+        if (!threadId) return false;
+
+        const thread = await client.channels.fetch(threadId).catch((error) => {
+            if (this.isDiscordError(error, UNKNOWN_CHANNEL)) return null;
+            throw error;
+        });
+
+        if (thread?.isThread()) {
+            const message = await thread.fetchStarterMessage().catch(() => null);
+            if (message) {
+                await message.delete().catch((error) => {
+                    if (!this.isDiscordError(error, UNKNOWN_MESSAGE)) throw error;
+                });
+            }
+            await thread.delete('Pianificazione dell\'evento cancellata');
+            return true;
+        }
+
+        const channel = template ? await client.channels.fetch(template.discordNewsChannel).catch(() => null) : null;
+        if (channel?.type !== ChannelType.GuildText && channel?.type !== ChannelType.GuildAnnouncement) return false;
+
+        try {
+            await channel.messages.delete(threadId);
+            return true;
+        } catch (error) {
+            if (this.isDiscordError(error, UNKNOWN_MESSAGE)) return false;
+            throw error;
+        }
+    }
+
+    /** Vero se l'errore è una risposta di Discord con il codice indicato. */
+    protected isDiscordError(error: unknown, code: number): boolean {
+        return (error as { code?: number } | null)?.code === code;
     }
 
     /**
@@ -288,13 +350,13 @@ export class EventNewsManager {
      * Variabili disponibili nel messaggio della notizia e nel messaggio di apertura del thread:
      * - `{{data}}`: giorno dell'edizione, es. `sabato 21 novembre`;
      * - `{{ora}}`: ora italiana dell'edizione, es. `21:15`;
-     * - `{{partecipanti}}`: numero massimo di partecipanti dell'evento, anche se `0`.
+     * - `{{partecipanti}}`: numero massimo di partecipanti del template, anche se `0`.
      */
-    protected fillNewsVariables(content: string, event: Event, plannedAt: Date): string {
+    protected fillNewsVariables(content: string, template: EventTemplate, plannedAt: Date): string {
         return this.eventManagementManager!.replaceTemplateVariables(content, {
             data: this.eventScheduleManager!.formatZonedLongDate(plannedAt),
             ora: this.eventScheduleManager!.formatZonedTime(plannedAt),
-            partecipanti: String(event.maxParticipants),
+            partecipanti: String(template.maxParticipants),
         });
     }
 

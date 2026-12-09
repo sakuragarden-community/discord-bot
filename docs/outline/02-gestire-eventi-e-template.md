@@ -6,8 +6,8 @@ Questo documento descrive i pulsanti del canale *gestione-eventi* che servono a 
 
 | Concetto | Cos'è | Esempio |
 |---|---|---|
-| **Evento** | Il *tipo* di serata: sezione, ruolo di interesse, numero di partecipanti, modalità di accesso. | "Arte libera" |
-| **Template** | Il "modello" di un evento: titolo, descrizione e immagine dell'evento Discord, più il testo della notizia. Un evento può avere più template. | "Arte libera – tema autunno" |
+| **Evento** | Il *tipo* di serata: sezione e ruolo di interesse. | "Arte libera" |
+| **Template** | Il "modello" di un evento: titolo, descrizione e immagine dell'evento Discord, numero di partecipanti e modalità di accesso, più il testo della notizia. Un evento può avere più template. | "Arte libera – tema autunno" |
 | **Edizione** | Una singola data in cui un template viene pianificato. Si crea con **📅 Pianifica Evento**. | "Arte libera – tema autunno, 21/11 alle 21:15" |
 
 L'ordine per partire da zero è quindi: **Crea Evento** → **Crea Template Evento** → **Pianifica Evento**.
@@ -22,7 +22,7 @@ Registra un nuovo tipo di evento.
 2. Premi **Dati evento** e compila il modulo. Puoi riaprirlo per correggerlo: i campi restano compilati. Il messaggio mostra ✅ quando i dati sono completi.
 3. Premi **Salva**. Durante il salvataggio i pulsanti si disattivano; se manca qualche dato obbligatorio, il bot elenca i campi mancanti e ripropone i pulsanti.
 
-Numero di partecipanti e ruolo di interesse vengono verificati appena invii il modulo: se non sono validi, il messaggio riporta l'errore e gli altri campi restano salvati. I dati inseriti restano in memoria per **15 minuti dall'ultima modifica**.
+Il ruolo di interesse viene verificato appena invii il modulo: se non è valido, il messaggio riporta l'errore e gli altri campi restano salvati. I dati inseriti restano in memoria per **15 minuti dall'ultima modifica**.
 
 Campi del modulo:
 
@@ -31,18 +31,18 @@ Campi del modulo:
 | **Nome** | Nome dell'evento, max 100 caratteri. |
 | **Sezione** | Sezione della community a cui appartiene l'evento. |
 | **Interesse** | ID del ruolo Discord di riferimento (es. `1321813930842001468`). Il ruolo viene taggato nella notizia e mostrato nell'evento Discord. Per copiarlo: *Impostazioni server > Ruoli*, tasto destro sul ruolo > *Copia ID ruolo* (serve la Modalità sviluppatore attiva). |
-| **Numero di partecipanti** | Numero massimo di persone; `0` per nessun limite. |
-| **Evento aperto** | **Sì** = partecipazione libera; **No** = serve l'iscrizione (vedi la sezione "Eventi chiusi" in [Pianificare un evento: notizie e promemoria](#)). |
 
 ## 📝 Crea Template Evento
 
 1. Premi il pulsante e scegli dalla lista l'**evento** a cui appartiene il template.
-2. Il bot risponde con un messaggio con tre pulsanti:
-   - **1. Evento Discord**: apre il modulo con nome, titolo, descrizione e immagine;
-   - **2. Notizia e thread**: apre il modulo con canale, notizia e messaggio del thread;
+2. Il bot risponde con un messaggio con cinque pulsanti:
+   - **1. Evento Discord**: apre il modulo con nome, titolo e descrizione;
+   - **2. Immagine**: apre il modulo per caricare l'immagine;
+   - **3. Partecipazione**: apre il modulo con numero di partecipanti e modalità di accesso;
+   - **4. Notizia e thread**: apre il modulo con canale, notizia e messaggio del thread;
    - **Salva**: crea il template.
-3. Compila le due parti nell'ordine che preferisci; puoi riaprirle per correggerle, i campi restano compilati. Il messaggio mostra con ✅ le parti complete.
-4. Premi **Salva**. Se manca qualche dato obbligatorio, il bot elenca i campi mancanti e ripropone i tre pulsanti.
+3. Compila le parti nell'ordine che preferisci; puoi riaprirle per correggerle, i campi restano compilati. Il messaggio mostra con ✅ le parti complete.
+4. Premi **Salva**. Se manca qualche dato obbligatorio, il bot elenca i campi mancanti e ripropone i pulsanti.
 
 I dati inseriti restano in memoria per **15 minuti dall'ultima modifica**: trascorso questo tempo (o se il bot viene riavviato) vanno reinseriti da capo.
 
@@ -53,11 +53,25 @@ I dati inseriti restano in memoria per **15 minuti dall'ultima modifica**: trasc
 | **Nome Template** | Il nome con cui il template compare nella lista di **Pianifica Evento**. | 100 caratteri |
 | **Titolo dell'Evento Discord** | Titolo dell'evento programmato su Discord e del thread dei commenti. | 100 caratteri |
 | **Descrizione dell'Evento Discord** | Markdown. La riga di riepilogo (ruolo, partecipanti, accesso) viene aggiunta in automatico in cima. | 800 caratteri |
+
+### 2. Immagine
+
+| Campo | Descrizione | Limite |
+|---|---|---|
 | **Immagine dell'Evento Discord** | Copertina dell'evento. PNG, JPEG, GIF o WEBP. | 4 MB |
 
-L'immagine non può essere precompilata: una volta caricata, riaprendo il modulo diventa facoltativa e va caricata solo per sostituirla.
+L'immagine non può essere precompilata: riaprendo il modulo, il file caricato sostituisce quello precedente.
 
-### 2. Notizia e thread
+### 3. Partecipazione
+
+| Campo | Descrizione |
+|---|---|
+| **Numero di partecipanti** | Numero massimo di persone; `0` per nessun limite. Viene verificato appena invii il modulo. |
+| **Evento aperto** | **Sì** = partecipazione libera; **No** = serve l'iscrizione (vedi la sezione "Eventi chiusi" in [Pianificare un evento: notizie e promemoria](#)). |
+
+Due template dello stesso evento possono avere limiti e modalità di accesso diversi.
+
+### 4. Notizia e thread
 
 | Campo | Descrizione | Limite |
 |---|---|---|
@@ -83,9 +97,9 @@ Non serve aggiungere a mano il tag del ruolo né il link all'evento: il bot li m
 
 1. Premi il pulsante e scegli l'evento o il template dalla lista.
 2. **Evento**: il bot risponde con gli stessi due pulsanti della creazione (**Dati evento** e **Salva**), con i campi già compilati con i valori attuali. Cambia solo ciò che ti serve e premi **Salva**.
-3. **Template**: il bot risponde con gli stessi tre pulsanti della creazione, con i campi già compilati con i valori attuali. Nella parte **1. Evento Discord** puoi cambiare anche l'evento associato. Modifica le parti che ti servono e premi **Salva**.
+3. **Template**: il bot risponde con gli stessi pulsanti della creazione, con i campi già compilati con i valori attuali. Nella parte **1. Evento Discord** puoi cambiare anche l'evento associato. Modifica le parti che ti servono e premi **Salva**.
 
-Nel template l'**immagine è facoltativa**: caricala solo se vuoi sostituire quella attuale. Per eventi e template vale lo stesso limite di 15 minuti dall'ultima modifica.
+Nel template l'**immagine attuale viene conservata**: usa **2. Cambia immagine** solo se vuoi sostituirla. Per eventi e template vale lo stesso limite di 15 minuti dall'ultima modifica.
 
 > Le modifiche valgono per le pubblicazioni future: notizie ed eventi Discord già pubblicati non vengono aggiornati.
 

@@ -61,8 +61,6 @@ export class EventSaveButtonHandler extends InteractionHandler {
             sectionId: draft.sectionId!,
             name: draft.name!,
             interest: draft.interest!,
-            maxParticipants: draft.maxParticipants!,
-            isOpen: draft.isOpen!,
         };
 
         try {

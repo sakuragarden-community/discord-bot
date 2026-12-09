@@ -7,8 +7,6 @@ import {
     EVENT_DRAFT_EXPIRED_MESSAGE,
     EVENT_FIELD_LABELS,
     EVENT_INTEREST_INPUT_ID,
-    EVENT_IS_OPEN_INPUT_ID,
-    EVENT_MAX_PARTICIPANTS_INPUT_ID,
     EVENT_NAME_INPUT_ID,
     EVENT_SECTION_INPUT_ID,
     EventDraft,
@@ -17,9 +15,9 @@ import {
 } from '../../managers/EventManagementManager';
 
 /**
- * Modale dei dati dell'evento: salva i valori nella bozza e aggiorna il messaggio con i pulsanti. Numero di
- * partecipanti e ruolo di interesse vengono verificati subito: se non sono validi restano quelli precedenti e il
- * messaggio riporta l'errore, mentre gli altri campi vengono comunque salvati.
+ * Modale dei dati dell'evento: salva i valori nella bozza e aggiorna il messaggio con i pulsanti. Il ruolo di
+ * interesse viene verificato subito: se non è valido resta quello precedente e il messaggio riporta l'errore, mentre
+ * gli altri campi vengono comunque salvati.
  */
 @autoInjectable()
 export class EventDetailsModalSubmitHandler extends InteractionHandler {
@@ -55,21 +53,11 @@ export class EventDetailsModalSubmitHandler extends InteractionHandler {
         }
 
         const [sectionValue] = interaction.fields.getStringSelectValues(EVENT_SECTION_INPUT_ID);
-        const [isOpenValue] = interaction.fields.getStringSelectValues(EVENT_IS_OPEN_INPUT_ID);
         const values: Partial<EventDraft> = {
             name: interaction.fields.getTextInputValue(EVENT_NAME_INPUT_ID).trim(),
             sectionId: Number(sectionValue),
-            isOpen: isOpenValue === 'yes',
         };
         const errors: string[] = [];
-
-        const maxParticipantsValue = interaction.fields.getTextInputValue(EVENT_MAX_PARTICIPANTS_INPUT_ID).trim() || '0';
-        const maxParticipants = Number(maxParticipantsValue);
-        if (/^\d+$/.test(maxParticipantsValue) && Number.isSafeInteger(maxParticipants)) {
-            values.maxParticipants = maxParticipants;
-        } else {
-            errors.push(this.eventManagementManager!.validationError(EVENT_FIELD_LABELS.maxParticipants, 'deve essere un numero intero maggiore o uguale a 0'));
-        }
 
         // Il ruolo è necessario per comporre la descrizione dell'evento Discord: va verificato subito
         const interest = interaction.fields.getTextInputValue(EVENT_INTEREST_INPUT_ID).trim();

@@ -15,18 +15,20 @@ import {
     DISCORD_LIMITS,
     EVENT_DETAILS_MODAL_ID,
     EVENT_INTEREST_INPUT_ID,
-    EVENT_IS_OPEN_INPUT_ID,
-    EVENT_MAX_PARTICIPANTS_INPUT_ID,
     EVENT_NAME_INPUT_ID,
     EVENT_SECTION_INPUT_ID,
     EVENT_TEMPLATE_DESCRIPTION_INPUT_ID,
     EVENT_TEMPLATE_EVENT_INPUT_ID,
     EVENT_TEMPLATE_IMAGE_INPUT_ID,
+    EVENT_TEMPLATE_IMAGE_MODAL_ID,
+    EVENT_TEMPLATE_IS_OPEN_INPUT_ID,
+    EVENT_TEMPLATE_MAX_PARTICIPANTS_INPUT_ID,
     EVENT_TEMPLATE_DETAILS_MODAL_ID,
     EVENT_TEMPLATE_NAME_INPUT_ID,
     EVENT_TEMPLATE_NEWS_CHANNEL_INPUT_ID,
     EVENT_TEMPLATE_NEWS_CONTENT_INPUT_ID,
     EVENT_TEMPLATE_NEWS_MODAL_ID,
+    EVENT_TEMPLATE_PARTICIPATION_MODAL_ID,
     EVENT_TEMPLATE_THREAD_POST_INPUT_ID,
     EVENT_TEMPLATE_TITLE_INPUT_ID,
     EventDraft,
@@ -99,22 +101,6 @@ export class EventModalManager {
             .setRequired(true);
         if (draft.interest) interest.setValue(draft.interest);
 
-        const maxParticipants = new TextInputBuilder()
-            .setCustomId(EVENT_MAX_PARTICIPANTS_INPUT_ID)
-            .setStyle(TextInputStyle.Short)
-            .setValue(String(draft.maxParticipants ?? 0))
-            .setMaxLength(4)
-            .setRequired(true);
-
-        const isOpenValue = draft.isOpen ?? true;
-        const isOpen = new StringSelectMenuBuilder()
-            .setCustomId(EVENT_IS_OPEN_INPUT_ID)
-            .setRequired(true)
-            .addOptions(
-                { value: 'yes', label: 'Sì', description: 'Partecipazione libera', emoji: '✅', default: isOpenValue },
-                { value: 'no', label: 'No', description: 'Iscrizione richiesta', emoji: '🔒', default: !isOpenValue },
-            );
-
         return new ModalBuilder()
             .setCustomId(EVENT_DETAILS_MODAL_ID)
             .setTitle(draft.existing ? 'Modifica Evento' : 'Crea Evento')
@@ -125,23 +111,13 @@ export class EventModalManager {
                     .setLabel('Interesse')
                     .setDescription('ID del ruolo Discord di riferimento')
                     .setTextInputComponent(interest),
-                new LabelBuilder()
-                    .setLabel('Numero di partecipanti')
-                    .setDescription('Numero massimo di persone, 0 per nessun limite')
-                    .setTextInputComponent(maxParticipants),
-                new LabelBuilder()
-                    .setLabel('Evento aperto')
-                    .setDescription('"No" se l\'evento richiede delle iscrizioni')
-                    .setStringSelectMenuComponent(isOpen),
             );
     }
 
     /**
-     * Prima parte del template: nome, titolo, descrizione e immagine dell'evento Discord, precompilati con i valori
-     * della bozza. In modifica si può cambiare anche l'evento associato, scegliendolo fra `events`.
-     *
-     * L'immagine non può essere precompilata: è obbligatoria solo se la bozza non ne ha già una (o, in modifica, se il
-     * template non ne ha una attuale da conservare).
+     * Prima parte del template: nome, titolo e descrizione dell'evento Discord, precompilati con i valori della bozza.
+     * In modifica si può cambiare anche l'evento associato, scegliendolo fra `events`. L'immagine ha una modale a sé,
+     * vedi {@link buildEventTemplateImageModal}.
      */
     public buildEventTemplateModal(draft: EventTemplateDraft, events: Event[] = []): ModalBuilder {
         const name = new TextInputBuilder()
@@ -165,16 +141,6 @@ export class EventModalManager {
             .setRequired(true);
         if (draft.discordEventDescription) description.setValue(draft.discordEventDescription);
 
-        const hasImage = Boolean(draft.discordEventImage || draft.existing);
-        const image = new FileUploadBuilder()
-            .setCustomId(EVENT_TEMPLATE_IMAGE_INPUT_ID)
-            .setMaxValues(1);
-        if (hasImage) {
-            image.setRequired(false);
-        } else {
-            image.setMinValues(1).setRequired(true);
-        }
-
         const labels: LabelBuilder[] = [];
         if (draft.existing && events.length > 0) {
             const event = new StringSelectMenuBuilder()
@@ -195,18 +161,72 @@ export class EventModalManager {
                 .setLabel('Descrizione dell\'Evento Discord')
                 .setDescription('Markdown; la riga di riepilogo (interesse, partecipanti, accesso) viene aggiunta in automatico')
                 .setTextInputComponent(description),
-            new LabelBuilder()
-                .setLabel('Immagine dell\'Evento Discord')
-                .setDescription(hasImage
-                    ? 'Facoltativa: caricane una solo per sostituire quella attuale (PNG, JPEG, GIF o WEBP, max 4 MB)'
-                    : 'PNG, JPEG, GIF o WEBP, max 4 MB')
-                .setFileUploadComponent(image),
         );
 
         return new ModalBuilder()
             .setCustomId(EVENT_TEMPLATE_DETAILS_MODAL_ID)
             .setTitle(draft.existing ? 'Modifica Template – Evento Discord' : 'Crea Template – Evento Discord')
             .addLabelComponents(...labels);
+    }
+
+    /**
+     * Immagine dell'evento Discord. Un file caricato non può essere precompilato: la modale serve solo a caricarne uno
+     * nuovo, che sostituisce quello della bozza (o, in modifica, quello attuale del template).
+     */
+    public buildEventTemplateImageModal(draft: EventTemplateDraft): ModalBuilder {
+        const image = new FileUploadBuilder()
+            .setCustomId(EVENT_TEMPLATE_IMAGE_INPUT_ID)
+            .setMinValues(1)
+            .setMaxValues(1)
+            .setRequired(true);
+
+        const replacing = Boolean(draft.discordEventImage || draft.existing);
+        const action = draft.existing ? 'Modifica Template' : 'Crea Template';
+
+        return new ModalBuilder()
+            .setCustomId(EVENT_TEMPLATE_IMAGE_MODAL_ID)
+            .setTitle(`${action} – Immagine`)
+            .addLabelComponents(
+                new LabelBuilder()
+                    .setLabel('Immagine dell\'Evento Discord')
+                    .setDescription(replacing
+                        ? 'Sostituisce quella attuale. PNG, JPEG, GIF o WEBP, max 4 MB'
+                        : 'PNG, JPEG, GIF o WEBP, max 4 MB')
+                    .setFileUploadComponent(image),
+            );
+    }
+
+    /** Partecipazione alle edizioni del template: numero massimo di persone e modalità di accesso. */
+    public buildEventTemplateParticipationModal(draft: EventTemplateDraft): ModalBuilder {
+        const maxParticipants = new TextInputBuilder()
+            .setCustomId(EVENT_TEMPLATE_MAX_PARTICIPANTS_INPUT_ID)
+            .setStyle(TextInputStyle.Short)
+            .setValue(String(draft.maxParticipants ?? 0))
+            .setMaxLength(4)
+            .setRequired(true);
+
+        const isOpenValue = draft.isOpen ?? true;
+        const isOpen = new StringSelectMenuBuilder()
+            .setCustomId(EVENT_TEMPLATE_IS_OPEN_INPUT_ID)
+            .setRequired(true)
+            .addOptions(
+                { value: 'yes', label: 'Sì', description: 'Partecipazione libera', emoji: '✅', default: isOpenValue },
+                { value: 'no', label: 'No', description: 'Iscrizione richiesta', emoji: '🔒', default: !isOpenValue },
+            );
+
+        return new ModalBuilder()
+            .setCustomId(EVENT_TEMPLATE_PARTICIPATION_MODAL_ID)
+            .setTitle(draft.existing ? 'Modifica Template – Partecipazione' : 'Crea Template – Partecipazione')
+            .addLabelComponents(
+                new LabelBuilder()
+                    .setLabel('Numero di partecipanti')
+                    .setDescription('Numero massimo di persone, 0 per nessun limite')
+                    .setTextInputComponent(maxParticipants),
+                new LabelBuilder()
+                    .setLabel('Evento aperto')
+                    .setDescription('"No" se l\'evento richiede delle iscrizioni')
+                    .setStringSelectMenuComponent(isOpen),
+            );
     }
 
     /** Seconda parte del template: canale, notizia e thread, precompilati con i valori della bozza. */
