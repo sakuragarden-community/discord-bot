@@ -597,5 +597,112 @@
         ]
       }
     ]
+  },
+  "gameServers": {
+    "settingPath": "game_servers/channels/main",
+    "messages": [
+      {
+        "type": "default",
+        "embedColor": "",
+        "embedTitle": "",
+        "content": "",
+        "image": "https://sakuragarden.it/images/bot/game-servers.png",
+        "buttons": []
+      },
+      {
+        "type": "embed",
+        "embedColor": "primary",
+        "embedTitle": "🎮 Gioca con la community sui server del Sakura!",
+        "content": "games/servers/intro.md",
+        "image": "",
+        "buttons": []
+      },
+      {
+        "type": "default",
+        "embedColor": "",
+        "embedTitle": "",
+        "content": "",
+        "image": "https://sakuragarden.it/images/bot/minecraft.png",
+        "buttons": []
+      },
+      {
+        "type": "embed",
+        "embedColor": "green",
+        "embedTitle": "⛏️ Come giocare ai server Minecraft del Sakura",
+        "content": "games/servers/minecraft.md",
+        "image": "",
+        "buttons": [
+          {
+            "type": "link",
+            "label": "📖 Istruzioni per Modrinth",
+            "url": "https://discord.com/channels/1302653623360294942/1580217953578655967"
+          }
+        ]
+      },
+      {
+        "type": "embed",
+        "embedColor": "secondary",
+        "embedTitle": "🌸 Sakura Craft: Into The Cobbleverse",
+        "content": "games/servers/sakura-craft.md",
+        "image": "",
+        "buttons": [
+          {
+            "type": "link",
+            "label": "📦 Modpack & Indirizzo IP",
+            "url": "https://discord.com/channels/1302653623360294942/1580218063783993435"
+          },
+          {
+            "type": "link",
+            "label": "📝 Whitelist",
+            "url": "https://discord.com/channels/1302653623360294942/1580217812251574414"
+          }
+        ]
+      }
+    ]
+  },
+  "modrinth": {
+    "settingPath": "game_servers/channels/modrinth",
+    "messages": [
+      {
+        "type": "default",
+        "embedColor": "",
+        "embedTitle": "",
+        "content": "",
+        "image": "https://sakuragarden.it/images/bot/modrinth-instructions.png",
+        "buttons": []
+      },
+      {
+        "type": "embed",
+        "embedColor": "green",
+        "embedTitle": "📥 Installa la Modrinth App",
+        "content": "games/servers/modrinth-install.md",
+        "image": "",
+        "buttons": []
+      },
+      {
+        "type": "embed",
+        "embedColor": "blue",
+        "embedTitle": "🌐 Metodo A – Modpack pubblicata su Modrinth",
+        "content": "games/servers/modrinth-modpack-online.md",
+        "image": "",
+        "buttons": []
+      },
+      {
+        "type": "embed",
+        "embedColor": "violet",
+        "embedTitle": "📁 Metodo B – Modpack scaricata come file",
+        "content": "games/servers/modrinth-modpack-file.md",
+        "image": "",
+        "buttons": []
+      },
+      {
+        "type": "embed",
+        "embedColor": "secondary",
+        "embedTitle": "🎮 Collegati al server",
+        "content": "games/servers/modrinth-play.md",
+        "image": "",
+        "buttons": []
+      }
+    ]
   }
 }

@@ -16,6 +16,8 @@ export interface MemberNotificationOptions {
     title: string;
     description: string;
     color: ColorResolvable;
+    /** Nomi dei ruoli posseduti dal membro, riportati in un campo dedicato se presenti. */
+    roles?: string[];
 }
 
 /** Messaggi legati ai membri: benvenuto in privato e notifiche di ingresso/uscita per lo Staff. */
@@ -56,7 +58,7 @@ export class MemberMessageManager {
 
     /** Costruisce l'embed di notifica per lo Staff, con lo stesso stile per ingressi e uscite. */
     public buildNotificationEmbed(options: MemberNotificationOptions): EmbedBuilder {
-        const { user, member, title, description, color } = options;
+        const { user, member, title, description, color, roles } = options;
 
         const fields: APIEmbedField[] = [
             { name: '👤 Utente', value: escapeMarkdown(member?.username ?? user.username), inline: true },
@@ -70,6 +72,9 @@ export class MemberMessageManager {
         if (member?.presentation?.trim()) {
             fields.push({ name: '🗣 Presentazione', value: member.presentation });
         }
+        if (roles?.length) {
+            fields.push({ name: '🎭 Ruoli', value: this.formatRoles(roles) });
+        }
         fields.push(
             // Il footer non supporta i link: ID e collegamento al profilo stanno in un campo dedicato
             { name: '🆔 Discord ID', value: `${user.id} • ${hyperlink('Link', `https://discord.com/users/${user.id}`)}` },
@@ -82,6 +87,12 @@ export class MemberMessageManager {
             .setThumbnail(user.displayAvatarURL({ size: 512 }))
             .addFields(fields)
             .setTimestamp();
+    }
+
+    /** Unisce i nomi dei ruoli con ` | `, troncando entro il limite di 1024 caratteri di un campo embed. */
+    protected formatRoles(roles: string[]): string {
+        const value = roles.map(role => escapeMarkdown(role)).join(' | ');
+        return value.length > 1024 ? `${value.slice(0, 1021)}...` : value;
     }
 
     /** Formatta una data ISO come timestamp Discord, o `N/D` se assente. */

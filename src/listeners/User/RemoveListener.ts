@@ -63,6 +63,14 @@ export class RemoveListener extends Listener {
         });
     }
 
+    /** Nomi dei ruoli del membro al momento dell'uscita, dal più alto al più basso, escluso @everyone. */
+    protected getRoleNames(member: GuildMember | PartialGuildMember): string[] {
+        return member.roles.cache
+            .filter(role => role.id !== member.guild.id)
+            .sort((a, b) => b.position - a.position)
+            .map(role => role.name);
+    }
+
     /** Notifica allo Staff, nel canale server, l'uscita o il ban del membro. */
     protected async notifyStaff(member: GuildMember | PartialGuildMember, record: Member | null, banned: boolean) {
         const channelId = await this.settingsManager.getNewChannelId();
@@ -81,6 +89,7 @@ export class RemoveListener extends Listener {
             color: banned
                 ? await this.settingsManager.getErrorColor()
                 : await this.settingsManager.getAlertColor(),
+            roles: this.getRoleNames(member),
         });
 
         await channel.send({ embeds: [embed] });
