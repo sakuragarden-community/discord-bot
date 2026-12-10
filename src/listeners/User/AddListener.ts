@@ -82,17 +82,7 @@ export class AddListener extends Listener {
         const channel = await member.guild.channels.fetch(channelId);
         if (!channel || !channel.isTextBased()) return;
 
-        const username = record?.username ?? member.user.username;
-        const embed = this.memberMessageManager.buildNotificationEmbed({
-            user: member.user,
-            member: record,
-            title: returning ? '🌸 Bentornato in giardino!' : '🌱 Nuovo arrivo in giardino!',
-            description: returning
-                ? `**${username}** è tornato nel server! Diamogli di nuovo il benvenuto 👋`
-                : `**${username}** è appena entrato nel server! Diamogli un caloroso benvenuto 👋`,
-            color: await this.settingsManager.getPrimaryColor(),
-        });
-
+        const embed = await this.memberMessageManager.buildJoinNotificationEmbed(member.user, record, returning);
         await channel.send({ embeds: [embed] });
     }
 

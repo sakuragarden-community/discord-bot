@@ -1,5 +1,5 @@
 import "reflect-metadata";
-import { APIEmbedField, ColorResolvable, EmbedBuilder, escapeMarkdown, GuildMember, hyperlink, User } from "discord.js";
+import { APIEmbedField, ColorResolvable, EmbedBuilder, escapeMarkdown, GuildMember, hyperlink, PartialGuildMember, User } from "discord.js";
 import * as fs from "fs";
 import { autoInjectable } from "tsyringe";
 import { Member } from "./MemberManager";
@@ -68,17 +68,16 @@ export class MemberMessageManager {
         if (member?.leftAt) {
             fields.push({ name: '📤 Uscita', value: this.formatDate(member.leftAt), inline: true });
         }
-        // La presentazione viene riportata solo se il membro l'ha scritta
-        if (member?.presentation?.trim()) {
-            fields.push({ name: '🗣 Presentazione', value: member.presentation });
-        }
         if (roles?.length) {
             fields.push({ name: '🎭 Ruoli', value: this.formatRoles(roles) });
         }
-        fields.push(
-            // Il footer non supporta i link: ID e collegamento al profilo stanno in un campo dedicato
-            { name: '🆔 Discord ID', value: `${user.id} • ${hyperlink('Link', `https://discord.com/users/${user.id}`)}` },
-        );
+        // Il footer non supporta i link: l'ID, cliccabile verso il profilo, sta in un campo dedicato
+        fields.push({ name: '🆔 Discord ID', value: hyperlink(user.id, `https://discord.com/users/${user.id}`) });
+        // La presentazione (URL del topic nel forum) viene riportata solo se il membro l'ha scritta
+        const presentation = member?.presentation?.trim();
+        if (presentation) {
+            fields.push({ name: '🔗 Link utili', value: hyperlink('Presentazione', presentation) });
+        }
 
         return new EmbedBuilder()
             .setTitle(title)
@@ -87,6 +86,45 @@ export class MemberMessageManager {
             .setThumbnail(user.displayAvatarURL({ size: 512 }))
             .addFields(fields)
             .setTimestamp();
+    }
+
+    /** Notifica di ingresso: nuovo arrivo o, se `returning`, rientro di un ex membro. */
+    public async buildJoinNotificationEmbed(user: User, member: Member | null, returning: boolean): Promise<EmbedBuilder> {
+        const username = member?.username ?? user.username;
+        return this.buildNotificationEmbed({
+            user,
+            member,
+            title: returning ? '🌸 Bentornato in giardino!' : '🌱 Nuovo arrivo in giardino!',
+            description: returning
+                ? `**${username}** è tornato nel server! Diamogli di nuovo il benvenuto 👋`
+                : `**${username}** è appena entrato nel server! Diamogli un caloroso benvenuto 👋`,
+            color: await this.settingsManager!.getPrimaryColor(),
+        });
+    }
+
+    /** Notifica di uscita: abbandono volontario o, se `banned`, ban dal server. */
+    public async buildExitNotificationEmbed(user: User, member: Member | null, banned: boolean, roles: string[]): Promise<EmbedBuilder> {
+        const username = member?.username ?? user.username;
+        return this.buildNotificationEmbed({
+            user,
+            member,
+            title: banned ? '🔨 Un fiore è stato estirpato' : '🍂 Un fiore ha lasciato il giardino',
+            description: banned
+                ? `**${username}** è stato bannato dal server.`
+                : `**${username}** è appena uscito dal server. Alla prossima! 👋`,
+            color: banned
+                ? await this.settingsManager!.getErrorColor()
+                : await this.settingsManager!.getAlertColor(),
+            roles,
+        });
+    }
+
+    /** Nomi dei ruoli del membro, dal più alto al più basso, escluso @everyone. */
+    public getRoleNames(member: GuildMember | PartialGuildMember): string[] {
+        return member.roles.cache
+            .filter(role => role.id !== member.guild.id)
+            .sort((a, b) => b.position - a.position)
+            .map(role => role.name);
     }
 
     /** Unisce i nomi dei ruoli con ` | `, troncando entro il limite di 1024 caratteri di un campo embed. */

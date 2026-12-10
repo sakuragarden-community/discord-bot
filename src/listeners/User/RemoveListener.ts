@@ -63,14 +63,6 @@ export class RemoveListener extends Listener {
         });
     }
 
-    /** Nomi dei ruoli del membro al momento dell'uscita, dal più alto al più basso, escluso @everyone. */
-    protected getRoleNames(member: GuildMember | PartialGuildMember): string[] {
-        return member.roles.cache
-            .filter(role => role.id !== member.guild.id)
-            .sort((a, b) => b.position - a.position)
-            .map(role => role.name);
-    }
-
     /** Notifica allo Staff, nel canale server, l'uscita o il ban del membro. */
     protected async notifyStaff(member: GuildMember | PartialGuildMember, record: Member | null, banned: boolean) {
         const channelId = await this.settingsManager.getNewChannelId();
@@ -78,20 +70,12 @@ export class RemoveListener extends Listener {
         const channel = await member.guild.channels.fetch(channelId);
         if (!channel || !channel.isTextBased()) return;
 
-        const username = record?.username ?? member.user.username;
-        const embed = this.memberMessageManager.buildNotificationEmbed({
-            user: member.user,
-            member: record,
-            title: banned ? '🔨 Un fiore è stato estirpato' : '🍂 Un fiore ha lasciato il giardino',
-            description: banned
-                ? `**${username}** è stato bannato dal server.`
-                : `**${username}** è appena uscito dal server. Alla prossima! 👋`,
-            color: banned
-                ? await this.settingsManager.getErrorColor()
-                : await this.settingsManager.getAlertColor(),
-            roles: this.getRoleNames(member),
-        });
-
+        const embed = await this.memberMessageManager.buildExitNotificationEmbed(
+            member.user,
+            record,
+            banned,
+            this.memberMessageManager.getRoleNames(member),
+        );
         await channel.send({ embeds: [embed] });
     }
 }
