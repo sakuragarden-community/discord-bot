@@ -1,0 +1,395 @@
+{
+  "fundamental": {
+    "name": "Regole Fondamentali di Condotta",
+    "channel": "moderation/channels/rules_fundamental",
+    "embedColor": "error",
+    "rules": [
+      {
+        "article": "1",
+        "content": "rules/fundamental/1.md",
+        "short_content": "Comunità pacifica, libera e inclusiva"
+      },
+      {
+        "article": "1a",
+        "content": "rules/fundamental/1a.md",
+        "short_content": "Vietati odio, discriminazioni ed estremismi"
+      },
+      {
+        "article": "1b",
+        "content": "rules/fundamental/1b.md",
+        "short_content": "Vietate discussioni politiche o religiose"
+      },
+      {
+        "article": "1c",
+        "content": "rules/fundamental/1c.md",
+        "short_content": "Regole valide anche per profilo e stati dei canali"
+      },
+      {
+        "article": "2",
+        "content": "rules/fundamental/2.md",
+        "short_content": "Rispetto e buon senso"
+      },
+      {
+        "article": "2a",
+        "content": "rules/fundamental/2a.md",
+        "short_content": "Saluta quando entri o esci da una chiamata"
+      },
+      {
+        "article": "2b",
+        "content": "rules/fundamental/2b.md",
+        "short_content": "Niente confidenze con chi non conosci"
+      },
+      {
+        "article": "2c",
+        "content": "rules/fundamental/2c.md",
+        "short_content": "Non monopolizzare o dirottare le conversazioni"
+      },
+      {
+        "article": "2d",
+        "content": "rules/fundamental/2d.md",
+        "short_content": "Rispetta gusti e personalità altrui"
+      },
+      {
+        "article": "2e",
+        "content": "rules/fundamental/2e.md",
+        "short_content": "La community non è uno sportello psicologico"
+      },
+      {
+        "article": "2f",
+        "content": "rules/fundamental/2f.md",
+        "short_content": "Niente spam di messaggi o contenuti"
+      },
+      {
+        "article": "2g",
+        "content": "rules/fundamental/2g.md",
+        "short_content": "Niente abuso del maiuscolo"
+      },
+      {
+        "article": "2h",
+        "content": "rules/fundamental/2h.md",
+        "short_content": "Niente emote, sticker o reazioni offensive"
+      },
+      {
+        "article": "3",
+        "content": "rules/fundamental/3.md",
+        "short_content": "Contenuti adatti a tutti"
+      },
+      {
+        "article": "3a",
+        "content": "rules/fundamental/3a.md",
+        "short_content": "Niente bestemmie, volgarità, gore o pornografia"
+      },
+      {
+        "article": "3b",
+        "content": "rules/fundamental/3b.md",
+        "short_content": "Eccezione per i canali 18+, salvo la 1° regola"
+      },
+      {
+        "article": "4",
+        "content": "rules/fundamental/4.md",
+        "short_content": "Pubblicità solo se autorizzata"
+      },
+      {
+        "article": "4a",
+        "content": "rules/fundamental/4a.md",
+        "short_content": "Promozioni approvate dallo Staff o nei canali dedicati"
+      },
+      {
+        "article": "5",
+        "content": "rules/fundamental/5.md",
+        "short_content": "Rispetto anche nei messaggi privati"
+      },
+      {
+        "article": "5a",
+        "content": "rules/fundamental/5a.md",
+        "short_content": "Vietati insulti, dating e illeciti nei DM"
+      },
+      {
+        "article": "5b",
+        "content": "rules/fundamental/5b.md",
+        "short_content": "Vietato contattare in massa i membri in DM"
+      },
+      {
+        "article": "6",
+        "content": "rules/fundamental/6.md",
+        "short_content": "Troll, raid e frodi vengono sanzionati"
+      },
+      {
+        "article": "6a",
+        "content": "rules/fundamental/6a.md",
+        "short_content": "Lo Staff contrasta troll, raid e frodi"
+      },
+      {
+        "article": "7",
+        "content": "rules/fundamental/7.md",
+        "short_content": "Vietato l'uso improprio dell'IA"
+      },
+      {
+        "article": "7a",
+        "content": "rules/fundamental/7a.md",
+        "short_content": "Vietato spacciare opere create con l'IA per proprie"
+      },
+      {
+        "article": "7b",
+        "content": "rules/fundamental/7b.md",
+        "short_content": "Vietata la diffusione di \"AI slop\""
+      },
+      {
+        "article": "8",
+        "content": "rules/fundamental/8.md",
+        "short_content": "Questioni con lo Staff solo tramite ticket"
+      },
+      {
+        "article": "8a",
+        "content": "rules/fundamental/8a.md",
+        "short_content": "Contestazioni delle regole solo tramite ticket"
+      },
+      {
+        "article": "8b",
+        "content": "rules/fundamental/8b.md",
+        "short_content": "Contatti privati con lo Staff solo tramite ticket"
+      },
+      {
+        "article": "8c",
+        "content": "rules/fundamental/8c.md",
+        "short_content": "Anonimato garantito per chi apre un ticket"
+      }
+    ]
+  },
+  "social": {
+    "name": "Regole della Sezione Social",
+    "channel": "moderation/channels/rules_social",
+    "embedColor": "primary",
+    "rules": [
+      {
+        "article": "1",
+        "content": "rules/social/1.md",
+        "short_content": "Promozioni e autopromozione"
+      },
+      {
+        "article": "1a",
+        "content": "rules/social/1a.md",
+        "short_content": "Promozioni solo nel canale dedicato"
+      },
+      {
+        "article": "1b",
+        "content": "rules/social/1b.md",
+        "short_content": "Vietato promuovere realtà esterne senza autorizzazione"
+      },
+      {
+        "article": "1c",
+        "content": "rules/social/1c.md",
+        "short_content": "Autopromozione dopo 2 settimane nella community"
+      },
+      {
+        "article": "1d",
+        "content": "rules/social/1d.md",
+        "short_content": "Vietato fare il bump degli annunci in altri canali"
+      },
+      {
+        "article": "1e",
+        "content": "rules/social/1e.md",
+        "short_content": "Iniziative e corsi propri solo con autorizzazione"
+      },
+      {
+        "article": "1f",
+        "content": "rules/social/1f.md",
+        "short_content": "Ammesse iniziative culturali di enti pubblici"
+      },
+      {
+        "article": "1g",
+        "content": "rules/social/1g.md",
+        "short_content": "Link esterni ammessi se rispettano le regole"
+      },
+      {
+        "article": "2",
+        "content": "rules/social/2.md",
+        "short_content": "Privacy di chi partecipa alle chiamate"
+      },
+      {
+        "article": "2a",
+        "content": "rules/social/2a.md",
+        "short_content": "Vietato trasmettere o registrare senza consenso"
+      },
+      {
+        "article": "3",
+        "content": "rules/social/3.md",
+        "short_content": "Server di gioco della community"
+      },
+      {
+        "article": "3a",
+        "content": "rules/social/3a.md",
+        "short_content": "Server privati solo per membri approvati"
+      },
+      {
+        "article": "3b",
+        "content": "rules/social/3b.md",
+        "short_content": "Griefing punito con il ban dai server"
+      }
+    ]
+  },
+  "art": {
+    "name": "Regole della Sezione Arte",
+    "channel": "moderation/channels/rules_art",
+    "embedColor": "violet",
+    "rules": [
+      {
+        "article": "1",
+        "content": "rules/art/1.md",
+        "short_content": "Pubblicazione delle opere"
+      },
+      {
+        "article": "1a",
+        "content": "rules/art/1a.md",
+        "short_content": "Opere e portfolio nei canali dedicati"
+      },
+      {
+        "article": "1b",
+        "content": "rules/art/1b.md",
+        "short_content": "Vietato appropriarsi di opere altrui"
+      },
+      {
+        "article": "1c",
+        "content": "rules/art/1c.md",
+        "short_content": "Citare opera e autore originali in caso di ricalco"
+      },
+      {
+        "article": "1d",
+        "content": "rules/art/1d.md",
+        "short_content": "Opere altrui ammesse con il nome dell'autore"
+      },
+      {
+        "article": "1e",
+        "content": "rules/art/1e.md",
+        "short_content": "Vietato promuovere opere esterne per interazioni"
+      },
+      {
+        "article": "1f",
+        "content": "rules/art/1f.md",
+        "short_content": "Vietate opere generate con l'IA"
+      },
+      {
+        "article": "2",
+        "content": "rules/art/2.md",
+        "short_content": "Feedback e commenti"
+      },
+      {
+        "article": "2a",
+        "content": "rules/art/2a.md",
+        "short_content": "Critiche solo se richieste dall'autore"
+      },
+      {
+        "article": "2b",
+        "content": "rules/art/2b.md",
+        "short_content": "Pareri espressi con umiltà e garbo"
+      },
+      {
+        "article": "2c",
+        "content": "rules/art/2c.md",
+        "short_content": "Non essere puntiglioso"
+      },
+      {
+        "article": "2d",
+        "content": "rules/art/2d.md",
+        "short_content": "Accetta i feedback che hai chiesto"
+      },
+      {
+        "article": "2e",
+        "content": "rules/art/2e.md",
+        "short_content": "Niente gare di bravura"
+      },
+      {
+        "article": "2f",
+        "content": "rules/art/2f.md",
+        "short_content": "Non scavalcare le opinioni altrui"
+      },
+      {
+        "article": "3",
+        "content": "rules/art/3.md",
+        "short_content": "Contenuti NSFW"
+      },
+      {
+        "article": "3a",
+        "content": "rules/art/3a.md",
+        "short_content": "Opere NSFW solo nei canali dedicati"
+      },
+      {
+        "article": "3b",
+        "content": "rules/art/3b.md",
+        "short_content": "Vietate immagini o anteprime NSFW non censurate"
+      },
+      {
+        "article": "3c",
+        "content": "rules/art/3c.md",
+        "short_content": "NSFW ammesso solo nelle sezioni artistiche"
+      },
+      {
+        "article": "4",
+        "content": "rules/art/4.md",
+        "short_content": "Commissioni e collaborazioni"
+      },
+      {
+        "article": "4a",
+        "content": "rules/art/4a.md",
+        "short_content": "Commissioni a pagamento solo nel canale dedicato"
+      },
+      {
+        "article": "4b",
+        "content": "rules/art/4b.md",
+        "short_content": "Offerte di lavoro nel canale dedicato"
+      },
+      {
+        "article": "4c",
+        "content": "rules/art/4c.md",
+        "short_content": "Ricerca di collaboratori nel canale dedicato"
+      },
+      {
+        "article": "4d",
+        "content": "rules/art/4d.md",
+        "short_content": "Lo Staff non risponde degli accordi tra le parti"
+      }
+    ]
+  },
+  "overwatch": {
+    "name": "Regole della Sezione Overwatch",
+    "channel": "moderation/channels/rules_overwatch",
+    "embedColor": "secondary",
+    "rules": [
+      {
+        "article": "1",
+        "content": "rules/overwatch/1.md",
+        "short_content": "Gioco sano e sportivo"
+      },
+      {
+        "article": "1a",
+        "content": "rules/overwatch/1a.md",
+        "short_content": "Niente tossicità o prese in giro in partita"
+      },
+      {
+        "article": "1b",
+        "content": "rules/overwatch/1b.md",
+        "short_content": "Competizione senza prepotenza né arroganza"
+      },
+      {
+        "article": "1c",
+        "content": "rules/overwatch/1c.md",
+        "short_content": "Vietati cheat e software di terze parti"
+      },
+      {
+        "article": "2",
+        "content": "rules/overwatch/2.md",
+        "short_content": "Rispetto per chi gioca con te in chiamata"
+      },
+      {
+        "article": "2a",
+        "content": "rules/overwatch/2a.md",
+        "short_content": "Niente lamentele continue o sfoghi di rabbia"
+      },
+      {
+        "article": "2b",
+        "content": "rules/overwatch/2b.md",
+        "short_content": "Niente ragequit senza avvisare"
+      }
+    ]
+  }
+}

@@ -7,13 +7,10 @@ import {
     CategoryChannel,
     ChannelType,
     ChatInputCommandInteraction,
-    ColorResolvable,
     EmbedBuilder,
     Guild,
     GuildBasedChannel,
-    GuildTextBasedChannel,
     InteractionContextType,
-    Message,
     MessageCreateOptions,
     MessageFlags,
     PermissionFlagsBits,
@@ -22,7 +19,9 @@ import {
 import fs from 'fs';
 import path from 'path';
 import { autoInjectable } from 'tsyringe';
-import { SettingsManager } from '../../managers/SettingsManager';
+import { BotMessageManager } from '../../managers/BotMessageManager';
+import { ModerationManager } from '../../managers/ModerationManager';
+import { RULES_FILE, RuleSetSetupResult, RuleSetupManager } from '../../managers/RuleSetupManager';
 
 const MESSAGES_FILE = 'setup/messages.json';
 const CONTENT_DIR = 'setup/content';
@@ -43,6 +42,14 @@ interface SetupLinkButton {
     type: 'link';
     label: string;
     url: string;
+}
+
+/** Pulsante che porta al canale il cui ID è salvato nella configurazione indicata. */
+interface SetupChannelButton {
+    type: 'channel';
+    label: string;
+    /** Path della configurazione con l'ID del canale, es. `moderation/channels/rules`. */
+    settingPath: string;
 }
 
 /** Stili dei pulsanti con custom ID, mappati sui {@link ButtonStyle} di Discord. */
@@ -67,7 +74,7 @@ interface SetupInteractiveButton {
 }
 
 /** Pulsante da inserire come interactive component del messaggio. */
-type SetupButton = SetupLinkButton | SetupInteractiveButton;
+type SetupButton = SetupLinkButton | SetupChannelButton | SetupInteractiveButton;
 
 /** Definizione di un messaggio da pubblicare. */
 interface SetupMessage {
@@ -113,7 +120,9 @@ export class SetupCommand extends Command {
     public constructor(
         context: Command.LoaderContext,
         options: Command.Options,
-        protected settingsManager?: SettingsManager,
+        protected botMessageManager?: BotMessageManager,
+        protected moderationManager?: ModerationManager,
+        protected ruleSetupManager?: RuleSetupManager,
     ) {
         super(context, { ...options });
     }
@@ -132,13 +141,15 @@ export class SetupCommand extends Command {
                         .setRequired(true)
                         .addChoices(
                             { name: 'messages', value: 'messages' },
+                            { name: 'rules', value: 'rules' },
+                            { name: 'strikes', value: 'strikes' },
                             { name: 'decorations', value: 'decorations' },
                         ),
                 )
                 .addStringOption((option) =>
                     option
                         .setName('subcategory')
-                        .setDescription('Limita il setup a una sola sottocategoria (es. il canale di messages.json)')
+                        .setDescription('Limita il setup a una sottocategoria (canale di messages.json o set di rules.json)')
                         .setRequired(false)
                         .setAutocomplete(true),
                 ),
@@ -146,14 +157,16 @@ export class SetupCommand extends Command {
         );
     }
 
-    /** Suggerisce le sottocategorie definite in messages.json (riletto a ogni richiesta). */
+    /** Suggerisce le sottocategorie dell'entità scelta: canali di messages.json o set di rules.json (riletti a ogni richiesta). */
     public override async autocompleteRun(interaction: Command.AutocompleteInteraction) {
         const focused = interaction.options.getFocused().toLowerCase();
+        const entity = interaction.options.getString('entity');
         let keys: string[] = [];
         try {
-            keys = Object.keys(this.loadMessagesFile());
+            if (entity === 'messages') keys = Object.keys(this.loadMessagesFile());
+            if (entity === 'rules') keys = this.ruleSetupManager!.getRuleSetCodes();
         } catch (error) {
-            console.error('[SetupCommand] Errore durante la lettura di messages.json:', error);
+            console.error(`[SetupCommand] Errore durante la lettura delle sottocategorie di "${entity}":`, error);
         }
 
         await interaction.respond(
@@ -184,6 +197,23 @@ export class SetupCommand extends Command {
                         break;
                     }
                     await interaction.editReply(this.formatMessagesReport(results));
+                    break;
+                }
+                case 'rules': {
+                    const results = await this.ruleSetupManager!.setupRules(interaction.guild, subcategory);
+                    if (!results) {
+                        await interaction.editReply(`Set di regole "${subcategory}" non presente in ${RULES_FILE}.`);
+                        break;
+                    }
+                    await interaction.editReply(this.formatRulesReport(results));
+                    break;
+                }
+                case 'strikes': {
+                    const result = await this.moderationManager!.republishLog(interaction.guild);
+                    await interaction.editReply(
+                        `✅ Log di moderazione ripubblicato — messaggi eliminati: ${result.deleted}, `
+                        + `infrazioni pubblicate: ${result.published}/${result.total}`,
+                    );
                     break;
                 }
                 case 'decorations': {
@@ -225,21 +255,13 @@ export class SetupCommand extends Command {
         const result: ChannelSetupResult = { subcategory, deleted: 0, published: 0, total: setup.messages.length };
 
         try {
-            const channelId = await this.settingsManager!.getSetting(setup.settingPath);
-            if (!channelId) {
-                throw new Error(`configurazione '${setup.settingPath}' non definita`);
-            }
+            const channel = await this.botMessageManager!.fetchTextChannel(guild, setup.settingPath);
 
-            const channel = await guild.channels.fetch(channelId);
-            if (!channel || !channel.isTextBased()) {
-                throw new Error(`canale ${channelId} non trovato o non testuale`);
-            }
-
-            result.deleted = await this.deleteBotMessages(channel);
+            result.deleted = await this.botMessageManager!.deleteBotMessages(channel);
 
             // Un messaggio viene pubblicato solo se il precedente è andato a buon fine
             for (const message of setup.messages) {
-                await channel.send(await this.buildMessage(message));
+                await channel.send(await this.buildMessage(guild, message));
                 result.published++;
             }
         } catch (error) {
@@ -331,29 +353,8 @@ export class SetupCommand extends Command {
         return { emoji, name };
     }
 
-    /** Elimina tutti i messaggi inviati dal bot nel canale, ritornandone il numero. */
-    protected async deleteBotMessages(channel: GuildTextBasedChannel): Promise<number> {
-        const botId = this.container.client.user!.id;
-        const botMessages: Message[] = [];
-
-        let before: string | undefined;
-        while (true) {
-            const page = await channel.messages.fetch({ limit: 100, before });
-            if (page.size === 0) break;
-            botMessages.push(...page.filter((message) => message.author.id === botId).values());
-            before = page.lastKey();
-        }
-
-        // bulkDelete ignora i messaggi più vecchi di 14 giorni, che vanno eliminati singolarmente
-        for (const message of botMessages) {
-            await message.delete();
-        }
-
-        return botMessages.length;
-    }
-
     /** Costruisce il payload del messaggio secondo la definizione di messages.json. */
-    protected async buildMessage(message: SetupMessage): Promise<MessageCreateOptions> {
+    protected async buildMessage(guild: Guild, message: SetupMessage): Promise<MessageCreateOptions> {
         const payload: MessageCreateOptions = {};
         const content = message.content ? this.loadContent(message.content) : '';
 
@@ -362,7 +363,7 @@ export class SetupCommand extends Command {
             if (message.embedTitle) embed.setTitle(message.embedTitle);
             if (content) embed.setDescription(content);
 
-            const color = await this.resolveColor(message.embedColor);
+            const color = await this.botMessageManager!.resolveColor(message.embedColor);
             if (color) embed.setColor(color);
 
             payload.embeds = [embed];
@@ -375,22 +376,17 @@ export class SetupCommand extends Command {
         }
 
         if (message.buttons.length > 0) {
-            payload.components = this.buildButtonRows(message.buttons);
+            payload.components = this.buildButtonRows(await this.resolveChannelButtons(guild, message.buttons));
         }
 
         return payload;
     }
 
-    /** Risolve il colore dalla configurazione `general/colors/<name>`. */
-    protected async resolveColor(name: string): Promise<ColorResolvable | null> {
-        if (!name) return null;
-
-        const color = await this.settingsManager!.getSetting(`general/colors/${name}`);
-        if (!color) {
-            console.warn(`[SetupCommand] Colore 'general/colors/${name}' non definito, embed senza colore.`);
-            return null;
-        }
-        return color as ColorResolvable;
+    /** Converte i pulsanti di tipo `channel` in link al canale salvato nella relativa configurazione. */
+    protected async resolveChannelButtons(guild: Guild, buttons: SetupButton[]): Promise<SetupButton[]> {
+        return Promise.all(buttons.map(async (button): Promise<SetupButton> => button.type === 'channel'
+            ? { type: 'link', label: button.label, url: await this.botMessageManager!.getChannelUrl(guild, button.settingPath) }
+            : button));
     }
 
     /** Distribuisce i pulsanti su più righe, massimo 5 per riga come da limiti Discord. */
@@ -409,6 +405,8 @@ export class SetupCommand extends Command {
                                 .setURL(button.url),
                         );
                         break;
+                    case 'channel':
+                        throw new Error(`il pulsante "${button.label}" di tipo channel non è stato risolto`);
                     case 'modal':
                     case 'action': {
                         if (!button.id) {
@@ -457,6 +455,25 @@ export class SetupCommand extends Command {
 
         // Limite di 2000 caratteri per messaggio
         let report = lines.join('\n');
+        if (report.length > 2000) report = report.slice(0, 1997) + '...';
+        return report;
+    }
+
+    /** Riepilogo del setup delle regole, una riga per set. */
+    protected formatRulesReport(results: RuleSetSetupResult[]): string {
+        const lines = results.map((result) => {
+            switch (result.status) {
+                case 'deleted':
+                    return `🗑️ **${result.code}** — set non più presente in ${RULES_FILE}, eliminato dalle API`;
+                case 'error':
+                    return `❌ **${result.code}** — ${result.error}`;
+                default:
+                    return `✅ **${result.code}** — regole sincronizzate: ${result.rules}, `
+                        + `messaggi eliminati: ${result.deleted}, pubblicati: ${result.published}`;
+            }
+        });
+
+        let report = ['Setup delle regole completato.', ...lines].join('\n');
         if (report.length > 2000) report = report.slice(0, 1997) + '...';
         return report;
     }

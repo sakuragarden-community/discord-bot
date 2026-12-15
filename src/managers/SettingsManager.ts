@@ -187,6 +187,43 @@ export class SettingsManager {
         return this.getSetting("general/channels/main");
     }
 
+    /** Canale del log di moderazione, in cui vengono pubblicate le infrazioni. */
+    public async getModerationLogChannelId()
+    {
+        return this.getSetting("moderation/channels/log");
+    }
+
+    /** Canale in cui i membri aprono i ticket di supporto, e che ospita i loro thread. */
+    public async getTicketsMembersChannelId()
+    {
+        return this.getSetting("moderation/channels/tickets_members");
+    }
+
+    /** Canale dello Staff con le notifiche dei ticket e i thread della modalità proxy. */
+    public async getTicketsModsChannelId()
+    {
+        return this.getSetting("moderation/channels/tickets_mods");
+    }
+
+    /** Ruoli abilitati agli strumenti di moderazione (`/strike`, `/ticket`). */
+    public async getModerationMasterRoleIds(): Promise<string[]>
+    {
+        return this.getIdList("moderation/permissions/roles_master");
+    }
+
+    /** Ruoli notificati all'apertura di un ticket. */
+    public async getTicketPingRoleIds(): Promise<string[]>
+    {
+        return this.getIdList("moderation/tickets/roles_ping");
+    }
+
+    /** Legge una configurazione con più Discord ID separati da virgola. */
+    public async getIdList(path: string): Promise<string[]>
+    {
+        const value = await this.getSetting(path);
+        return (value ?? "").split(",").map((id) => id.trim()).filter((id) => /^\d+$/.test(id));
+    }
+
     /** Ruolo assegnato a chi potenzia il server. */
     public async getSupporterRoleId()
     {

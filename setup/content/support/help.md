@@ -1,2 +1,2 @@
-[Clicca qui per inviarci la tua segnalazione](https://forms.gle/Dr2g3wBPCzTiJAxf8), **si aprirà una pagina contenente un form per le segnalazioni.**
+Apri un **ticket di supporto** dal pulsante qui sotto e raccontaci cosa è successo: la tua identità resterà nota solo alla moderazione.
 Cerca di essere il più preciso possibile nelle informazioni, e allega delle prove affinché possiamo assicurarci della veridicità della segnalazione.

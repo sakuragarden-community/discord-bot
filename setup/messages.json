@@ -35,18 +35,18 @@
         "buttons": [
           {
             "type": "link",
-            "label": "\uD83D\uDDE3 Presentati alla community",
+            "label": "🗣 Presentati alla community",
             "url": "https://discord.com/channels/1302653623360294942/1304845638823055431"
           },
           {
             "type": "link",
-            "label": "ℹ\uFE0F Seguici su Instagram",
+            "label": "ℹ️ Seguici su Instagram",
             "url": "https://www.instagram.com/sakura.garden/"
           },
           {
-            "type": "link",
-            "label": "\uD83D\uDD18 Leggi il regolamento",
-            "url": "https://discord.com/channels/1302653623360294942/1304799186788683858"
+            "type": "channel",
+            "label": "🔘 Leggi il regolamento",
+            "settingPath": "moderation/channels/rules"
           }
         ]
       },
@@ -59,17 +59,17 @@
         "buttons": [
           {
             "type": "link",
-            "label": "\uD83D\uDCAC Comincia a chattare",
+            "label": "💬 Comincia a chattare",
             "url": "https://discord.com/channels/1302653623360294942/1304845556526616636"
           },
           {
             "type": "link",
-            "label": "\uD83D\uDC8E Fai una donazione o boosta il server",
+            "label": "💎 Fai una donazione o boosta il server",
             "url": "https://discord.com/channels/1302653623360294942/1466975199802163272"
           },
           {
             "type": "link",
-            "label": "©\uFE0F Credits",
+            "label": "©️ Credits",
             "url": "https://discord.com/channels/1302653623360294942/1466974736515858598"
           }
         ]
@@ -77,7 +77,7 @@
     ]
   },
   "rules": {
-    "settingPath": "general/info/rules",
+    "settingPath": "moderation/channels/rules",
     "messages": [
       {
         "type": "default",
@@ -90,7 +90,7 @@
       {
         "type": "embed",
         "embedColor": "green",
-        "embedTitle": "Il regolamento di Sakura Garden è suddiviso in due parti:",
+        "embedTitle": "📖 Come è organizzato il regolamento di Sakura Garden",
         "content": "rules/intro.md",
         "image": "",
         "buttons": []
@@ -103,130 +103,26 @@
         "image": "",
         "buttons": [
           {
-            "type": "link",
-            "label": "\uD83D\uDFE5 Leggi le Regole Fondamentali di Condotta",
-            "url": "https://discord.com/channels/1302653623360294942/1430835175654166558"
+            "type": "channel",
+            "label": "🟥 Regole Fondamentali di Condotta",
+            "settingPath": "moderation/channels/rules_fundamental"
           },
           {
-            "type": "link",
-            "label": "\uD83D\uDFE8 Leggi il Regolamento Interno della Community",
-            "url": "https://discord.com/channels/1302653623360294942/1430836952214671452"
+            "type": "channel",
+            "label": "🫂 Sezione Social",
+            "settingPath": "moderation/channels/rules_social"
+          },
+          {
+            "type": "channel",
+            "label": "🎨 Sezione Arte",
+            "settingPath": "moderation/channels/rules_art"
+          },
+          {
+            "type": "channel",
+            "label": "🔫 Sezione Overwatch",
+            "settingPath": "moderation/channels/rules_overwatch"
           }
         ]
-      }
-    ]
-  },
-  "rulesMaster": {
-    "settingPath": "general/info/rules_master",
-    "messages": [
-      {
-        "type": "embed",
-        "embedColor": "error",
-        "embedTitle": "1. Sakura Garden è una comunità pacifica, che professa libertà e uguaglianza.",
-        "content": "rules/master/1.md",
-        "image": "",
-        "buttons": []
-      },
-      {
-        "type": "embed",
-        "embedColor": "error",
-        "embedTitle": "2. È anche una comunità civile, che esige rispetto e buon senso.",
-        "content": "rules/master/2.md",
-        "image": "",
-        "buttons": []
-      },
-      {
-        "type": "embed",
-        "embedColor": "error",
-        "embedTitle": "3. Si a gatti e memini, no ai discorsi da bar.",
-        "content": "rules/master/3.md",
-        "image": "",
-        "buttons": []
-      },
-      {
-        "type": "embed",
-        "embedColor": "error",
-        "embedTitle": "4. Non è permesso lo spam non autorizzato.",
-        "content": "rules/master/4.md",
-        "image": "",
-        "buttons": []
-      },
-      {
-        "type": "embed",
-        "embedColor": "error",
-        "embedTitle": "5. Evitate le molestie in privato, tanto vi beccheremo.",
-        "content": "rules/master/5.md",
-        "image": "",
-        "buttons": []
-      },
-      {
-        "type": "embed",
-        "embedColor": "error",
-        "embedTitle": "6. Qui non c'è spazio per i troll.",
-        "content": "rules/master/6.md",
-        "image": "",
-        "buttons": []
-      },
-      {
-        "type": "embed",
-        "embedColor": "error",
-        "embedTitle": "7. Sforziamoci a fare arte senza l'intelligenza artificiale.",
-        "content": "rules/master/7.md",
-        "image": "",
-        "buttons": []
-      }
-    ]
-  },
-  "rulesBehavior": {
-    "settingPath": "general/info/rules_behavior",
-    "messages": [
-      {
-        "type": "embed",
-        "embedColor": "alert",
-        "embedTitle": "1. Arte e Scrittura",
-        "content": "rules/behavior/1.md",
-        "image": "",
-        "buttons": []
-      },
-      {
-        "type": "embed",
-        "embedColor": "alert",
-        "embedTitle": "2. Videogiochi e Svago",
-        "content": "rules/behavior/2.md",
-        "image": "",
-        "buttons": []
-      },
-      {
-        "type": "embed",
-        "embedColor": "alert",
-        "embedTitle": "3. Arte NSFW",
-        "content": "rules/behavior/3.md",
-        "image": "",
-        "buttons": []
-      },
-      {
-        "type": "embed",
-        "embedColor": "alert",
-        "embedTitle": "4. Promozioni, Collaborazioni, Commissioni",
-        "content": "rules/behavior/4.md",
-        "image": "",
-        "buttons": []
-      },
-      {
-        "type": "embed",
-        "embedColor": "alert",
-        "embedTitle": "5. Infrazioni e Provvedimenti",
-        "content": "rules/behavior/5.md",
-        "image": "",
-        "buttons": []
-      },
-      {
-        "type": "embed",
-        "embedColor": "alert",
-        "embedTitle": "6. Segnalazioni",
-        "content": "rules/behavior/6.md",
-        "image": "",
-        "buttons": []
       }
     ]
   },
@@ -284,7 +180,49 @@
         "embedTitle": ":sos: Stai avendo problemi con un membro della community?",
         "content": "support/help.md",
         "image": "",
+        "buttons": [
+          {
+            "type": "channel",
+            "label": "🎫 Apri un ticket di supporto",
+            "settingPath": "moderation/channels/tickets_members"
+          }
+        ]
+      }
+    ]
+  },
+  "tickets": {
+    "settingPath": "moderation/channels/tickets_members",
+    "messages": [
+      {
+        "type": "default",
+        "embedColor": "",
+        "embedTitle": "",
+        "content": "",
+        "image": "https://sakuragarden.it/images/bot/support.png",
         "buttons": []
+      },
+      {
+        "type": "embed",
+        "embedColor": "blue",
+        "embedTitle": "🎫 Hai bisogno dello Staff? Apri un ticket!",
+        "content": "support/tickets.md",
+        "image": "",
+        "buttons": []
+      },
+      {
+        "type": "default",
+        "embedColor": "",
+        "embedTitle": "",
+        "content": "",
+        "image": "",
+        "buttons": [
+          {
+            "type": "modal",
+            "id": "ticket-open-button",
+            "label": "🎫 Apri un ticket",
+            "style": "success"
+          }
+        ]
       }
     ]
   },
@@ -424,7 +362,7 @@
     ]
   },
   "modTools": {
-    "settingPath": "control_panel/mod_tools/channel",
+    "settingPath": "moderation/channels/tools",
     "messages": [
       {
         "type": "default",
@@ -443,12 +381,47 @@
         "buttons": []
       },
       {
+        "type": "default",
+        "embedColor": "",
+        "embedTitle": "",
+        "content": "",
+        "image": "",
+        "buttons": [
+          {
+            "type": "link",
+            "label": "📜 Sistema di regole",
+            "url": "https://outline.sakuragarden.it/doc/sistema-di-regole-xuetvKGJnp"
+          },
+          {
+            "type": "link",
+            "label": "⚖️ Log di moderazione",
+            "url": "https://outline.sakuragarden.it/doc/log-di-moderazione-95oQYgaOMv"
+          },
+          {
+            "type": "link",
+            "label": "🎫 Ticket di supporto",
+            "url": "https://outline.sakuragarden.it/doc/ticket-di-supporto-dZL9x0Dhax"
+          }
+        ]
+      },
+      {
         "type": "embed",
         "embedColor": "snow",
         "embedTitle": "🧰 Menu degli strumenti",
         "content": "staff/modtoolsmenu.md",
         "image": "",
-        "buttons": []
+        "buttons": [
+          {
+            "type": "channel",
+            "label": "📋 Log di moderazione",
+            "settingPath": "moderation/channels/log"
+          },
+          {
+            "type": "channel",
+            "label": "🎫 Ticket aperti",
+            "settingPath": "moderation/channels/tickets_mods"
+          }
+        ]
       }
     ]
   },
