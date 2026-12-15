@@ -116,7 +116,7 @@ export class TicketSupportManager {
         const channel = await this.fetchTextChannel(member.guild, 'moderation/channels/tickets_members');
 
         const thread = await channel.threads.create({
-            name: `🎫 ${member.user.username}`,
+            name: `🎫 Richiesta Ticket - ${member.user.username}`,
             type: ChannelType.PrivateThread,
             invitable: false,
             autoArchiveDuration: ThreadAutoArchiveDuration.OneWeek,
@@ -138,6 +138,10 @@ export class TicketSupportManager {
                 console.error('[TicketSupportManager] Errore durante l\'eliminazione del thread del ticket:', deleteError));
             throw error;
         }
+
+        // L'id del ticket esiste solo dopo la registrazione, che a sua volta richiede l'id del thread
+        await thread.setName(`🎫 Ticket #${ticket.id} - ${member.user.username}`).catch((error) =>
+            console.error(`[TicketSupportManager] Errore durante la rinomina del thread del ticket ${ticket.id}:`, error));
 
         await thread.send({
             content: userMention(member.id),

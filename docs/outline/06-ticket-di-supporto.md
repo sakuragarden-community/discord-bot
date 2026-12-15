@@ -6,7 +6,7 @@ I ticket sono il **canale ufficiale fra i membri e lo Staff**: segnalazioni, dub
 
 1. Nel canale dei ticket (`moderation/channels/tickets_members`) preme **🎫 Apri un ticket**.
 2. Scrive il **motivo** e sceglie la **sezione** di riferimento (Social, Arte, Overwatch, …).
-3. Il bot crea un **thread privato** nel canale dei ticket, visibile solo al membro e allo Staff, e gli scrive che a breve un membro dello Staff verrà assegnato.
+3. Il bot crea un **thread privato** nel canale dei ticket, visibile solo al membro e allo Staff e intitolato `🎫 Ticket #<numero> - <nome utente>`, e gli scrive che a breve un membro dello Staff verrà assegnato.
 
 Un membro può avere **un solo ticket aperto** alla volta: se ne ha già uno, il pulsante gli rimanda il link.
 
