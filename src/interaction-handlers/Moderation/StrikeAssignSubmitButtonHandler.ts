@@ -9,11 +9,12 @@ import {
     STRIKE_ASSIGN_SUBMIT_BUTTON_ID,
     STRIKE_DRAFT_EXPIRED_MESSAGE,
 } from '../../managers/ModerationManager';
+import { PenaltyEnforcementManager, PenaltyOutcome } from '../../managers/PenaltyEnforcementManager';
 import { StrikeManager } from '../../managers/StrikeManager';
 
 /**
  * Pulsante "Invia" di `/strike assign`: se mancano dati obbligatori li elenca, altrimenti salva infrazione e penalità
- * sulle API e pubblica l'infrazione nel canale del log di moderazione.
+ * sulle API, applica le penalità su Discord e pubblica l'infrazione nel canale del log di moderazione.
  */
 @autoInjectable()
 export class StrikeAssignSubmitButtonHandler extends InteractionHandler {
@@ -23,6 +24,7 @@ export class StrikeAssignSubmitButtonHandler extends InteractionHandler {
         options: InteractionHandler.Options,
         protected moderationManager?: ModerationManager,
         protected strikeManager?: StrikeManager,
+        protected penaltyEnforcementManager?: PenaltyEnforcementManager,
     ) {
         super(context, {
             ...options,
@@ -71,19 +73,32 @@ export class StrikeAssignSubmitButtonHandler extends InteractionHandler {
 
         this.moderationManager!.deleteDraft(interaction.user.id);
 
+        // Le penalità si applicano solo a infrazione salvata: il log resta la fonte di verità anche se Discord fallisce
+        let outcomes: PenaltyOutcome[];
+        try {
+            outcomes = await this.penaltyEnforcementManager!.applyPenalties(interaction.guild, strike, draft.messages);
+        } catch (error) {
+            console.error(`[StrikeAssignSubmitButtonHandler] Errore durante l'applicazione delle penalità dell'infrazione ${strike.id}:`, error);
+            outcomes = [{ label: 'Provvedimenti', status: 'failed', detail: 'errore imprevisto, applicali a mano' }];
+        }
+
+        const lines = [`Infrazione #${strike.id} di **${strike.memberUsername}** registrata.`];
         try {
             const message = await this.moderationManager!.publishStrike(interaction.guild, strike);
-            await interaction.editReply({
-                content: `✅ Infrazione #${strike.id} di **${strike.memberUsername}** registrata e pubblicata nel log: ${message.url}`,
-                components: [],
-            });
+            lines.push(`📋 Pubblicata nel log: ${message.url}`);
         } catch (error) {
             console.error(`[StrikeAssignSubmitButtonHandler] Errore durante la pubblicazione dell'infrazione ${strike.id}:`, error);
-            await interaction.editReply({
-                content: `⚠️ Infrazione #${strike.id} registrata, ma non è stato possibile pubblicarla nel log: `
-                    + 'verrà ripubblicata con `/setup entity:strikes`.',
-                components: [],
-            });
+            lines.push('⚠️ Non è stato possibile pubblicarla nel log: verrà ripubblicata con `/setup entity:strikes`.');
         }
+
+        const failed = outcomes.some((outcome) => outcome.status === 'failed');
+        lines.push('', '**Provvedimenti su Discord**', this.penaltyEnforcementManager!.formatOutcomes(outcomes));
+        if (failed) lines.push('', '⚠️ Alcuni provvedimenti non sono stati applicati: completali a mano.');
+
+        await interaction.editReply({
+            content: `${failed ? '⚠️' : '✅'} ${lines.join('\n')}`.slice(0, 2000),
+            components: [],
+            allowedMentions: { parse: [] },
+        });
     }
 }

@@ -104,22 +104,22 @@
         "buttons": [
           {
             "type": "channel",
-            "label": "🟥 Regole Fondamentali di Condotta",
+            "label": "🟥 Regole Fondamentali",
             "settingPath": "moderation/channels/rules_fundamental"
           },
           {
             "type": "channel",
-            "label": "🫂 Sezione Social",
+            "label": "🫂 Regole Social",
             "settingPath": "moderation/channels/rules_social"
           },
           {
             "type": "channel",
-            "label": "🎨 Sezione Arte",
+            "label": "🎨 Regole d'Arte",
             "settingPath": "moderation/channels/rules_art"
           },
           {
             "type": "channel",
-            "label": "🔫 Sezione Overwatch",
+            "label": "🔫 Regole di Overwatch",
             "settingPath": "moderation/channels/rules_overwatch"
           }
         ]

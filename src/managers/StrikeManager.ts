@@ -7,7 +7,7 @@ import { RuleSummary } from "./RuleSetManager";
 export type StrikeSeverity = "MINOR" | "MODERATE" | "SEVERE";
 
 /** Tipo di provvedimento: richiamo in privato, timeout, kick, ban. */
-export type PenaltyType = "WARNING" | "TIMEOUT" | "KICK" | "BAN";
+export type PenaltyType = "WARNING" | "DELETE_MESSAGES" | "TIMEOUT" | "KICK" | "BAN";
 
 /** Provvedimento esposto dalle API. */
 export interface Penalty {

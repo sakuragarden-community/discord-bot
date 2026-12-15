@@ -89,6 +89,7 @@ const SEVERITY_COLORS: Record<StrikeSeverity, string> = {
 
 const PENALTY_LABELS: Record<PenaltyType, string> = {
     WARNING: '💬 Richiamo privato',
+    DELETE_MESSAGES: '🧹 Messaggi cancellati',
     TIMEOUT: '⏳ Timeout',
     KICK: '👢 Kick',
     BAN: '🔨 Ban',
@@ -97,6 +98,7 @@ const PENALTY_LABELS: Record<PenaltyType, string> = {
 /** Provvedimenti selezionabili da `/strike assign`. */
 export const PENALTY_OPTIONS: { value: string; label: string; emoji: string; penalty: StrikeRequest['penalties'][number] }[] = [
     { value: 'warning', label: 'Richiamo privato', emoji: '💬', penalty: { type: 'WARNING' } },
+    { value: 'delete-messages', label: 'Cancella i messaggi', emoji: '🧹', penalty: { type: 'DELETE_MESSAGES' } },
     { value: 'timeout-1d', label: 'Timeout di 1 giorno', emoji: '⏳', penalty: { type: 'TIMEOUT', durationDays: 1 } },
     { value: 'timeout-7d', label: 'Timeout di 1 settimana', emoji: '⌛', penalty: { type: 'TIMEOUT', durationDays: 7 } },
     { value: 'kick', label: 'Kick', emoji: '👢', penalty: { type: 'KICK' } },
@@ -217,6 +219,9 @@ export class ModerationManager {
         if (!draft.reason) missing.push('Motivazione');
         if (!draft.severity) missing.push('Gravità');
         if (draft.penalties.length === 0) missing.push('Penalità');
+        if (draft.penalties.includes('delete-messages') && draft.messages.length === 0) {
+            missing.push('Messaggi registrati (richiesti da "Cancella i messaggi")');
+        }
         return missing;
     }
 
@@ -381,7 +386,7 @@ export class ModerationManager {
             .addLabelComponents(...labels);
     }
 
-    /** Riferimento leggibile di una regola scelta nella modale (es. `Regole Fondamentali di Condotta 1a`), o `#id` se non è più noto. */
+    /** Riferimento leggibile di una regola scelta nella modale (es. `Regole Fondamentali 1a`), o `#id` se non è più noto. */
     public getRuleLabel(ruleId: number): string {
         return this.ruleLabels.get(ruleId) ?? `#${ruleId}`;
     }

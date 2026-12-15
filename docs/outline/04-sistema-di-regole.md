@@ -4,7 +4,7 @@ Il regolamento di Sakura Garden è diviso in **quattro set di regole**, ognuno p
 
 | Set | Canale (configurazione) | Si applica a |
 | --- | --- | --- |
-| 🟥 Regole Fondamentali di Condotta | `moderation/channels/rules_fundamental` | tutta la community |
+| 🟥 Regole Fondamentali | `moderation/channels/rules_fundamental` | tutta la community |
 | 🫂 Regole della Sezione Social | `moderation/channels/rules_social` | chat, chiamate, promozioni, server di gioco |
 | 🎨 Regole della Sezione Arte | `moderation/channels/rules_art` | opere, feedback, NSFW, commissioni |
 | 🔫 Regole della Sezione Overwatch | `moderation/channels/rules_overwatch` | partite e chiamate di gioco |
@@ -29,7 +29,7 @@ Il regolamento è scritto nel progetto del bot, non su Discord: modificare a man
    ```json
    {
      "fundamental": {
-       "name": "Regole Fondamentali di Condotta",
+       "name": "Regole Fondamentali",
        "channel": "moderation/channels/rules_fundamental",
        "embedColor": "error",
        "rules": [

@@ -1,6 +1,6 @@
 {
   "fundamental": {
-    "name": "Regole Fondamentali di Condotta",
+    "name": "Regole Fondamentali",
     "channel": "moderation/channels/rules_fundamental",
     "embedColor": "error",
     "rules": [
