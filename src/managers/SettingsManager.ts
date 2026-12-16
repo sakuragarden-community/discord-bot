@@ -224,6 +224,12 @@ export class SettingsManager {
         return (value ?? "").split(",").map((id) => id.trim()).filter((id) => /^\d+$/.test(id));
     }
 
+    /** Ruoli assegnati automaticamente a chi entra nel server. */
+    public async getInitRoleIds(): Promise<string[]>
+    {
+        return this.getIdList("general/roles/init_ids");
+    }
+
     /** Ruolo assegnato a chi potenzia il server. */
     public async getSupporterRoleId()
     {

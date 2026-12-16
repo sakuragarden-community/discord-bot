@@ -25,6 +25,12 @@ export class AddListener extends Listener {
     public override async run(member: GuildMember) {
         await this.sendWelcomeMessage(member);
 
+        try {
+            await this.assignInitRoles(member);
+        } catch (error) {
+            console.error("Errore durante l'assegnazione dei ruoli iniziali:", error);
+        }
+
         let record: Member | null = null;
         let returning = false;
         try {
@@ -47,6 +53,13 @@ export class AddListener extends Listener {
         } catch (error) {
             console.error(error);
         }
+    }
+
+    /** Assegna i ruoli iniziali configurati in `general/roles/init_ids`. */
+    protected async assignInitRoles(member: GuildMember) {
+        const roleIds = await this.settingsManager.getInitRoleIds();
+        if (roleIds.length === 0) return;
+        await member.roles.add(roleIds, "Ruoli iniziali all'ingresso nel server");
     }
 
     /**
