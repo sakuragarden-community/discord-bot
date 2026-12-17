@@ -4,7 +4,7 @@ import { ButtonInteraction, MessageFlags } from 'discord.js';
 import { autoInjectable } from 'tsyringe';
 import { FindGroupManager, LFG_DELETE_BUTTON_ID } from '../../managers/FindGroupManager';
 
-/** Elimina l'annuncio attivo dell'utente, insieme al suo thread, al click del pulsante dedicato. */
+/** Elimina l'annuncio attivo dell'utente, insieme al suo thread e al record sulle API, al click del pulsante dedicato. */
 @autoInjectable()
 export class LfgDeleteButtonHandler extends InteractionHandler {
 
@@ -28,13 +28,13 @@ export class LfgDeleteButtonHandler extends InteractionHandler {
 
         try {
             const channel = await this.findGroupManager!.fetchFindGroupChannel();
-            const announcement = await this.findGroupManager!.findActiveAnnouncement(channel, interaction.user.id);
-            if (!announcement) {
+            const post = await this.findGroupManager!.findActiveAnnouncement(channel, interaction.user.id);
+            if (!post) {
                 await interaction.editReply('❌ Non hai nessun annuncio attivo da eliminare.');
                 return;
             }
 
-            await this.findGroupManager!.deleteAnnouncement(announcement);
+            await this.findGroupManager!.deleteAnnouncement(channel, post, 'Annuncio cerca gruppo eliminato dall\'autore');
             await interaction.editReply('✅ Il tuo annuncio è stato eliminato.');
         } catch (error) {
             console.error('[LfgDeleteButtonHandler] Errore durante l\'eliminazione dell\'annuncio:', error);

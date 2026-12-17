@@ -1,4 +1,4 @@
-🔊 Premi il pulsante qui sotto per **creare la tua stanza vocale**, scegliendone il tipo e il numero massimo di persone. **La stanza viene eliminata non appena si svuota**, e non puoi crearne un'altra finché ne hai una ancora vuota.
+🔊 Premi **Crea Vocale** per **creare la tua stanza vocale**, scegliendone il tipo, il numero massimo di persone e chi può entrare. Con **Modifica Vocale** puoi cambiare queste scelte in qualunque momento. **La stanza viene eliminata non appena si svuota**, e non puoi crearne un'altra finché ne hai una ancora vuota.
 
 - ☕ **Chill**: per chiacchierare in un clima tranquillo. **Si applica la [3° Regola Fondamentale](https://discord.com/channels/1302653623360294942/1430835175654166558/1467107967554814049).**
 - 🔞 **18+**: per chi non ha problemi con un linguaggio più colorito. **Non si applica la [3° Regola Fondamentale](https://discord.com/channels/1302653623360294942/1430835175654166558/1467107967554814049).**

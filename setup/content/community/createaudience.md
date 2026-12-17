@@ -1,0 +1,1 @@
+Un **pubblico** è un gruppo di membri della community scelto da te: quando crei o modifichi la tua vocale puoi selezionarlo come pubblico, e **solo quei membri potranno entrare** nella stanza. Con **Tutti** la stanza resta aperta all'intera community.

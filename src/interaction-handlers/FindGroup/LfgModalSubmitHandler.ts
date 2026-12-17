@@ -10,6 +10,7 @@ import {
 } from 'discord.js';
 import { autoInjectable } from 'tsyringe';
 import { SettingsManager } from '../../managers/SettingsManager';
+import { MemberGroupPostManager } from '../../managers/MemberGroupPostManager';
 import {
     FindGroupManager,
     LFG_DESCRIPTION_INPUT_ID,
@@ -25,15 +26,19 @@ const THREAD_NAME_MAX_LENGTH = 100;
 
 /** Dati inseriti nella modale, già risolti nelle label da mostrare. */
 interface LfgAnnouncement {
-    reason: string;
+    reason: LfgReason;
     /** Gioco scelto, `null` se il motivo non è la ricerca di giocatori. */
-    game: string | null;
+    game: typeof LFG_GAMES[number] | null;
     /** ID del ruolo da taggare nel messaggio: quello del gioco, o quello associato al motivo. */
     roleId: string;
     description: string;
 }
 
-/** Pubblica l'annuncio di ricerca gruppo nel canale find_group, con il relativo thread di discussione. */
+/**
+ * Pubblica l'annuncio di ricerca gruppo nel canale find_group, con il relativo thread di discussione, e lo registra
+ * sulle API. Se la registrazione fallisce, messaggio e thread vengono rimossi: un annuncio senza record non verrebbe
+ * mai ritrovato né ripulito.
+ */
 @autoInjectable()
 export class LfgModalSubmitHandler extends InteractionHandler {
 
@@ -42,6 +47,7 @@ export class LfgModalSubmitHandler extends InteractionHandler {
         options: InteractionHandler.Options,
         protected settingsManager?: SettingsManager,
         protected findGroupManager?: FindGroupManager,
+        protected memberGroupPostManager?: MemberGroupPostManager,
     ) {
         super(context, {
             ...options,
@@ -73,9 +79,9 @@ export class LfgModalSubmitHandler extends InteractionHandler {
             const authorName = interaction.inCachedGuild() ? interaction.member.displayName : author.displayName;
 
             // Verifica ripetuta all'invio: la modale potrebbe essere stata aperta più volte prima di pubblicare
-            const activeAnnouncement = await this.findGroupManager!.findActiveAnnouncement(channel, author.id);
-            if (activeAnnouncement) {
-                await interaction.editReply(this.findGroupManager!.activeAnnouncementError(activeAnnouncement));
+            const activePost = await this.findGroupManager!.findActiveAnnouncement(channel, author.id);
+            if (activePost) {
+                await interaction.editReply(this.findGroupManager!.activeAnnouncementError(channel, activePost));
                 return;
             }
 
@@ -85,11 +91,26 @@ export class LfgModalSubmitHandler extends InteractionHandler {
                 allowedMentions: { users: [author.id], roles: [announcement.roleId] },
             });
 
-            // Il thread nasce dal messaggio dell'annuncio, così la pulizia periodica può rimuoverli insieme
+            // Il thread nasce dal messaggio dell'annuncio e ne condivide l'ID: dal record si ritrovano entrambi
             const thread = await message.startThread({
                 name: this.buildThreadName(authorName, announcement),
                 autoArchiveDuration: ThreadAutoArchiveDuration.OneDay,
             });
+
+            try {
+                await this.memberGroupPostManager!.create({
+                    memberDiscordId: author.id,
+                    memberUsername: author.username,
+                    type: announcement.reason.type,
+                    game: announcement.game?.value ?? null,
+                    content: announcement.description,
+                    discordThreadId: thread.id,
+                });
+            } catch (error) {
+                await thread.delete('Registrazione dell\'annuncio cerca gruppo non riuscita').catch(() => undefined);
+                await message.delete().catch(() => undefined);
+                throw error;
+            }
 
             await interaction.editReply(`✅ Annuncio pubblicato! Puoi seguire la discussione qui: ${thread}`);
         } catch (error) {
@@ -104,14 +125,14 @@ export class LfgModalSubmitHandler extends InteractionHandler {
 
         // Il gioco è presente solo nella modale di chi cerca giocatori, e in quel caso è obbligatorio
         if (reason.value !== LFG_GAMES_REASON) {
-            return { reason: reason.label, game: null, roleId: reason.topic!, description };
+            return { reason, game: null, roleId: reason.topic!, description };
         }
 
         const [gameValue] = interaction.fields.getStringSelectValues(LFG_GAME_INPUT_ID);
         const game = LFG_GAMES.find(({ value }) => value === gameValue && value !== 'none');
         if (!game) return null;
 
-        return { reason: reason.label, game: game.label, roleId: game.role!, description };
+        return { reason, game, roleId: game.role!, description };
     }
 
     /** L'embed riporta solo autore e descrizione: ruolo e thread sono già nel messaggio. */
@@ -124,8 +145,8 @@ export class LfgModalSubmitHandler extends InteractionHandler {
     }
 
     protected buildThreadName(authorName: string, announcement: LfgAnnouncement): string {
-        const parts = [`Annuncio di ${authorName}`, announcement.reason];
-        if (announcement.game) parts.push(announcement.game);
+        const parts = [`Annuncio di ${authorName}`, announcement.reason.label];
+        if (announcement.game) parts.push(announcement.game.label);
 
         const name = parts.join(' - ');
         return name.length > THREAD_NAME_MAX_LENGTH ? `${name.slice(0, THREAD_NAME_MAX_LENGTH - 1)}…` : name;

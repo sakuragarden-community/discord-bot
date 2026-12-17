@@ -13,6 +13,7 @@ import { autoInjectable } from 'tsyringe';
 import {
     FindGroupManager,
     LFG_DESCRIPTION_INPUT_ID,
+    LFG_DESCRIPTION_MAX_LENGTH,
     LFG_GAME_INPUT_ID,
     LFG_GAMES,
     LFG_GAMES_REASON,
@@ -47,9 +48,9 @@ export class LfgModalButtonHandler extends InteractionHandler {
     public override async run(interaction: ButtonInteraction, reason: LfgReason) {
         try {
             const channel = await this.findGroupManager!.fetchFindGroupChannel();
-            const announcement = await this.findGroupManager!.findActiveAnnouncement(channel, interaction.user.id);
-            if (announcement) {
-                await interaction.reply({ content: this.findGroupManager!.activeAnnouncementError(announcement), flags: MessageFlags.Ephemeral });
+            const post = await this.findGroupManager!.findActiveAnnouncement(channel, interaction.user.id);
+            if (post) {
+                await interaction.reply({ content: this.findGroupManager!.activeAnnouncementError(channel, post), flags: MessageFlags.Ephemeral });
                 return;
             }
         } catch (error) {
@@ -66,7 +67,7 @@ export class LfgModalButtonHandler extends InteractionHandler {
         const description = new TextInputBuilder()
             .setCustomId(LFG_DESCRIPTION_INPUT_ID)
             .setStyle(TextInputStyle.Paragraph)
-            .setMaxLength(300)
+            .setMaxLength(LFG_DESCRIPTION_MAX_LENGTH)
             .setRequired(true);
 
         const labels: LabelBuilder[] = [];

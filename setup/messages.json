@@ -279,33 +279,22 @@
         "embedColor": "",
         "embedTitle": "",
         "content": "",
-        "image": "https://sakuragarden.it/images/bot/create-announcement-for.png",
-        "buttons": []
-      },
-      {
-        "type": "default",
-        "embedColor": "",
-        "embedTitle": "",
-        "content": "",
         "image": "",
         "buttons": [
           {
             "type": "modal",
-            "id": "lfg-modal-button-voice",
-            "label": "🎙️ Chiacchierare in chiamata vocale",
-            "style": "secondary"
+            "id": "lfg-modal-button-social",
+            "label": "🎙️ Crea Annuncio Social"
           },
           {
             "type": "modal",
             "id": "lfg-modal-button-art",
-            "label": "🎨 Fare arte in compagnia",
-            "style": "secondary"
+            "label": "🎨 Crea Annuncio Arte"
           },
           {
             "type": "modal",
             "id": "lfg-modal-button-games",
-            "label": "🎮 Trovare giocatori per una partita",
-            "style": "secondary"
+            "label": "🎮 Crea Annuncio Giochi"
           }
         ]
       },
@@ -317,9 +306,15 @@
         "image": "",
         "buttons": [
           {
+            "type": "modal",
+            "id": "lfg-edit-button",
+            "label": "✏️ Modifica Annuncio",
+            "style": "secondary"
+          },
+          {
             "type": "action",
             "id": "lfg-delete-button",
-            "label": "❌ Elimina annuncio",
+            "label": "❌ Elimina Annuncio",
             "style": "danger"
           }
         ]
@@ -355,7 +350,48 @@
           {
             "type": "modal",
             "id": "create-voice-modal-button",
-            "label": "Clicca qui per creare la tua vocale"
+            "label": "➕ Crea Vocale"
+          },
+          {
+            "type": "modal",
+            "id": "create-voice-edit-button",
+            "label": "✏️ Modifica Vocale",
+            "style": "secondary"
+          }
+        ]
+      },
+      {
+        "type": "embed",
+        "embedColor": "primary",
+        "embedTitle": "👥 Vuoi una vocale solo per i tuoi amici? Crea un pubblico!",
+        "content": "community/createaudience.md",
+        "image": "",
+        "buttons": []
+      },
+      {
+        "type": "default",
+        "embedColor": "",
+        "embedTitle": "",
+        "content": "",
+        "image": "",
+        "buttons": [
+          {
+            "type": "modal",
+            "id": "audience-create-button",
+            "label": "👥 Crea Pubblico",
+            "style": "success"
+          },
+          {
+            "type": "action",
+            "id": "audience-edit-button",
+            "label": "✏️ Modifica Pubblico",
+            "style": "secondary"
+          },
+          {
+            "type": "action",
+            "id": "audience-delete-button",
+            "label": "🗑️ Elimina Pubblico",
+            "style": "danger"
           }
         ]
       }

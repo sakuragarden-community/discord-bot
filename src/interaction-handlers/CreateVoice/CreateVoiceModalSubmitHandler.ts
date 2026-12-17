@@ -1,19 +1,21 @@
 import "reflect-metadata";
 import { InteractionHandler, InteractionHandlerTypes } from '@sapphire/framework';
-import { ChannelType, MessageFlags, ModalSubmitInteraction, OverwriteType, PermissionFlagsBits } from 'discord.js';
+import { ChannelType, MessageFlags, ModalSubmitInteraction } from 'discord.js';
 import { autoInjectable } from 'tsyringe';
 import {
-    CREATE_VOICE_LIMIT_INPUT_ID,
     CREATE_VOICE_MODAL_ID,
-    CREATE_VOICE_TYPE_INPUT_ID,
     CreateVoiceManager,
     VOICE_EMPTY_TIMEOUT_MS,
-    VOICE_MAX_USERS,
-    VOICE_MIN_USERS,
-    VOICE_TYPES,
 } from '../../managers/CreateVoiceManager';
+import { CreateAudienceManager } from '../../managers/CreateAudienceManager';
+import { MemberVoiceChannelManager } from '../../managers/MemberVoiceChannelManager';
+import { MemberVoiceChannelAudienceManager } from '../../managers/MemberVoiceChannelAudienceManager';
 
-/** Crea la stanza vocale dell'utente nella categoria delle vocali, con il tipo e il limite scelti nella modale. */
+/**
+ * Crea la stanza vocale dell'utente nella categoria delle vocali, con il tipo, il limite e il pubblico scelti nella
+ * modale, e la registra sulle API. Se la registrazione fallisce la stanza viene eliminata: una stanza senza record non
+ * verrebbe mai ritrovata né ripulita.
+ */
 @autoInjectable()
 export class CreateVoiceModalSubmitHandler extends InteractionHandler {
 
@@ -21,6 +23,9 @@ export class CreateVoiceModalSubmitHandler extends InteractionHandler {
         context: InteractionHandler.LoaderContext,
         options: InteractionHandler.Options,
         protected createVoiceManager?: CreateVoiceManager,
+        protected createAudienceManager?: CreateAudienceManager,
+        protected memberVoiceChannelManager?: MemberVoiceChannelManager,
+        protected memberVoiceChannelAudienceManager?: MemberVoiceChannelAudienceManager,
     ) {
         super(context, {
             ...options,
@@ -38,54 +43,44 @@ export class CreateVoiceModalSubmitHandler extends InteractionHandler {
         await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
         try {
-            const [typeValue] = interaction.fields.getStringSelectValues(CREATE_VOICE_TYPE_INPUT_ID);
-            const [limitValue] = interaction.fields.getStringSelectValues(CREATE_VOICE_LIMIT_INPUT_ID);
-
-            const type = VOICE_TYPES.find(({ value }) => value === typeValue);
-            if (!type) {
-                throw new Error(`tipo di stanza "${typeValue}" non valido`);
-            }
-
-            const userLimit = Number(limitValue);
-            if (!Number.isInteger(userLimit) || userLimit < VOICE_MIN_USERS || userLimit > VOICE_MAX_USERS) {
-                throw new Error(`numero massimo di persone "${limitValue}" non valido`);
-            }
-
             const guild = interaction.guild;
             const member = interaction.member;
-            const categoryId = await this.createVoiceManager!.fetchVoicesCategoryId();
+
+            const audiences = await this.memberVoiceChannelAudienceManager!.listByMember(member.id);
+            const { type, userLimit, audience } = this.createVoiceManager!.readVoiceModal(interaction, audiences);
 
             // Verifica ripetuta all'invio: la modale potrebbe essere stata aperta più volte prima di confermare
-            const [emptyRoom] = this.createVoiceManager!.findEmptyVoiceRooms(guild, categoryId, member.id);
+            const [emptyRoom] = await this.createVoiceManager!.findEmptyVoiceRooms(guild, member.id);
             if (emptyRoom) {
                 await interaction.editReply(this.createVoiceManager!.emptyVoiceRoomError(emptyRoom));
                 return;
             }
 
-            // Passando degli overwrite la stanza non eredita quelli della categoria, che vanno quindi copiati.
-            // L'overwrite intestato al creatore serve a riconoscerne la stanza (vedi findEmptyVoiceRooms).
-            const category = guild.channels.cache.get(categoryId);
-            const categoryOverwrites = category && 'permissionOverwrites' in category
-                ? [...category.permissionOverwrites.cache.values()]
-                : [];
-            const ownOverwrite = categoryOverwrites.find((overwrite) => overwrite.id === member.id);
+            const resolved = audience ? await this.createAudienceManager!.resolveMembers(guild, audience.usernames) : null;
+            const categoryId = await this.createVoiceManager!.fetchVoicesCategoryId();
 
             const room = await guild.channels.create({
                 name: this.createVoiceManager!.buildVoiceRoomName(type, member.displayName),
                 type: ChannelType.GuildVoice,
                 parent: categoryId,
                 userLimit,
-                permissionOverwrites: [
-                    ...categoryOverwrites.filter((overwrite) => overwrite.id !== member.id),
-                    {
-                        id: member.id,
-                        type: OverwriteType.Member,
-                        allow: (ownOverwrite?.allow.bitfield ?? BigInt(0)) | PermissionFlagsBits.Connect,
-                        deny: (ownOverwrite?.deny.bitfield ?? BigInt(0)) & ~PermissionFlagsBits.Connect,
-                    },
-                ],
+                permissionOverwrites: this.createVoiceManager!.buildPermissionOverwrites(guild, categoryId, member.id, resolved?.members ?? null),
                 reason: `Stanza vocale creata da ${interaction.user.username}`,
             });
+
+            try {
+                await this.memberVoiceChannelManager!.create({
+                    memberDiscordId: member.id,
+                    memberUsername: interaction.user.username,
+                    type: type.type,
+                    maxParticipants: userLimit,
+                    audienceId: audience?.id ?? null,
+                    discordChannelId: room.id,
+                });
+            } catch (error) {
+                await room.delete('Registrazione della stanza vocale non riuscita').catch(() => undefined);
+                throw error;
+            }
 
             // Chi è già in vocale viene spostato nella stanza; altrimenti la stanza viene eliminata se resta vuota
             if (member.voice.channelId) {
@@ -97,7 +92,11 @@ export class CreateVoiceModalSubmitHandler extends InteractionHandler {
                 );
             }, VOICE_EMPTY_TIMEOUT_MS);
 
-            await interaction.editReply(`✅ La tua stanza vocale è pronta: ${room}`);
+            const audienceNotice = audience
+                ? `\n👥 Pubblico ${this.createAudienceManager!.formatAudience(audience)}: possono entrare solo questi membri.`
+                    + this.createVoiceManager!.missingMembersNotice(resolved!.missing)
+                : '';
+            await interaction.editReply(`✅ La tua stanza vocale è pronta: ${room}${audienceNotice}`);
         } catch (error) {
             console.error('[CreateVoiceModalSubmitHandler] Errore durante la creazione della stanza vocale:', error);
             await interaction.editReply('❌ Non è stato possibile creare la stanza vocale, riprova più tardi.');
